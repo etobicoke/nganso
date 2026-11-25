@@ -239,7 +239,8 @@ Details worth knowing:
   Oloproof, Olotalk and Oloform under it, and product statuses match the
   homepage (Oloproof in public alpha, Oloform in development) — keep the two
   in step. Source:
-  `~/Documents/Resume/source/Gustave_Nganso_Resume_nganso-com_11-19-2026.html`,
+  `~/Documents/Resume/source/Gustave_Nganso_Resume_nganso-com_11-25-2026.html`
+  (Olotalk dated Jan 2025, matching the job-application resumes),
   rendered with headless Chrome (`--print-to-pdf --no-pdf-header-footer
   --allow-file-access-from-files`). Every number in it is a public claim
   under the honesty rule (§3).
