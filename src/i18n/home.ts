@@ -128,8 +128,8 @@ const en = {
     title: "Field notes from production.",
     essay: "ESSAY",
     posts: [
+      ["ai-code-quality", "2026 · 12", "AI didn&rsquo;t make code hard to understand. Code was already hard."],
       ["demo-to-production", "2026 · 07", "The gap between an AI demo and production"],
-      ["rag-in-production", "2026 · 02", "RAG in production: what the demos don&rsquo;t tell you"],
     ],
     more: "New posts land here first. No newsletter, no popups.",
     all: "All writing &rarr;",
@@ -279,8 +279,8 @@ const fr: HomeCopy = {
     title: "Notes de terrain, tirées de la production.",
     essay: "ESSAI",
     posts: [
+      ["ai-code-quality", "2026 · 12", "L’IA n’a pas rendu le code difficile à comprendre. Il l’était déjà."],
       ["demo-to-production", "2026 · 07", "L’écart entre une démo d’IA et la production"],
-      ["rag-in-production", "2026 · 02", "Le RAG en production&nbsp;: ce que les démos ne disent pas"],
     ],
     more: "Les nouveaux articles paraissent ici en premier. Pas d’infolettre, pas de fenêtres surgissantes.",
     all: "Tous les articles &rarr;",
@@ -428,8 +428,8 @@ const de: HomeCopy = {
     title: "Notizen aus der Produktion.",
     essay: "ESSAY",
     posts: [
+      ["ai-code-quality", "2026 · 12", "KI hat Code nicht schwer verständlich gemacht. Code war schon immer schwer."],
       ["demo-to-production", "2026 · 07", "Die Lücke zwischen KI-Demo und Produktion"],
-      ["rag-in-production", "2026 · 02", "RAG in Produktion: Was die Demos verschweigen"],
     ],
     more: "Neue Artikel erscheinen zuerst hier. Kein Newsletter, keine Pop-ups.",
     all: "Alle Artikel &rarr;",

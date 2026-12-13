@@ -92,3 +92,6 @@ make fr/writing/demo-to-production "ESSAI · 2026"   "L’écart entre une démo
 make fr/writing/rag-in-production  "ESSAI · 2026"   "Le RAG en production :"     "ce que les démos taisent."
 make de/writing/demo-to-production "ESSAY · 2026"   "Die Lücke zwischen"         "KI-Demo und Produktion."
 make de/writing/rag-in-production  "ESSAY · 2026"   "RAG in Produktion:"         "Was Demos verschweigen."
+make writing/ai-code-quality       "ESSAY · 2026"   "AI didn’t make code hard."  "Code was already hard."
+make fr/writing/ai-code-quality    "ESSAI · 2026"   "Le code était difficile"    "bien avant l’IA."
+make de/writing/ai-code-quality    "ESSAY · 2026"   "Code war schon schwer,"     "lange vor der KI."
