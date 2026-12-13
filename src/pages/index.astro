@@ -1,784 +1,314 @@
 ---
 // Homepage — Gustave Nganso.
-// Self-contained page: it owns its <head> and a global <style> block, so it does
-// NOT use Layout.astro (that layout carries the old site's video/coming-soon
-// styles). Google Analytics (gtag) is inlined below to preserve the site's
-// existing tracking (G-1KVEFPH9TZ). The old homepage now lives at /coming-soon.
+// Self-contained page (does NOT use Layout.astro, which carries the old site's
+// video/coming-soon styles). Shared tokens, nav and buttons live in
+// src/styles/site.css; the <head> basics (GA G-1KVEFPH9TZ, fonts) in SiteHead.
+//
+// Heading structure is load-bearing (docs/site-notes.md §4): h1 headline →
+// one h2 per section → h3 per service, project, governance point, experience
+// row. The Olotalk bubble's indexer splits the page at these headings.
+import "../styles/site.css";
+import SiteHead from "../components/SiteHead.astro";
 import OlotalkWidget from "../components/OlotalkWidget.astro";
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <!-- Google Analytics (gtag) — inlined verbatim so Astro leaves it untouched -->
-  <script async is:inline src="https://www.googletagmanager.com/gtag/js?id=G-1KVEFPH9TZ"></script>
-  <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-1KVEFPH9TZ');
-  </script>
-
-  <!-- Marker class so reveal styles apply only when JS is on (prevents a flash of hidden content) -->
-  <script is:inline>document.documentElement.classList.add('js');</script>
-
-  <title>Gustave Nganso · AI in your company. I'm on it.</title>
-  <meta name="description" content="Gustave Nganso — Toronto-based AI consultant and founder of Olochat AI Inc. Nearly 20 years shipping production systems; I help enterprises put AI to work — RAG, LLM assistants, and automation that actually runs." />
-
-  <!-- Fonts: Instrument Sans (display + body), IBM Plex Mono (metadata). No external JS. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <SiteHead
+    title="Gustave Nganso · AI in your company. I'm on it."
+    description="Gustave Nganso — Toronto-based AI consultant and founder of Olochat AI Inc. Nearly 20 years shipping production systems; I help enterprises put AI to work — RAG, LLM assistants, and automation that actually runs."
+  />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@100..900&display=swap" rel="stylesheet" />
   <style is:global>
-    /* ---------- Design tokens ---------- */
-    :root {
-      --bg: #ffffff;
-      --ink: #101418;
-      --gray: #4a525c;
-      --hairline: #e6e8eb;
-      --accent: #2547f4;
-
-      --sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
-      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-
-      /* Type scale: small sizes shared across the site */
-      --fs-meta: 14px;   /* mono labels, dates, links, nav, buttons */
-      --fs-small: 13px;  /* tags, form labels, captions */
-      --fs-text: 17px;   /* reading text in cards and lists */
-
-      --maxw: 880px;
-      --pad: 24px;
+    /* ---------- Sections ---------- */
+    .section { padding-top: 120px; }
+    .eyebrow {
+      margin: 0 0 16px;
+      font-family: var(--mono);
+      font-size: var(--fs-meta);
+      color: var(--accent);
+      letter-spacing: 0.02em;
     }
-
-    /* ---------- Reset ---------- */
-    *, *::before, *::after { box-sizing: border-box; }
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 88px; /* offset for the sticky nav */
-      -webkit-text-size-adjust: 100%;
-    }
-    body {
+    .section-title {
       margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 17px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
+      max-width: 900px;
+      font-size: clamp(36px, 5vw, 56px);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      font-weight: 700;
     }
-    a { color: inherit; }
-    img { max-width: 100%; display: block; }
-
-    /* ---------- Shared bits ---------- */
-    .wrap {
-      width: 100%;
-      max-width: var(--maxw);
-      margin: 0 auto;
-      padding-left: var(--pad);
-      padding-right: var(--pad);
-    }
-
-    /* Mono metadata: labels, dates, tags, links */
-    .mono {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      font-weight: 400;
-      letter-spacing: 0.02em;
-    }
-
-    .section {
-      padding-top: 84px;
-      padding-bottom: 84px;
-      border-top: 1px solid var(--hairline);
-    }
-
-    .section-label {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink);
-      font-weight: 500;
-      margin: 0 0 40px;
-    }
-
-    .accent { color: var(--accent); }
-
-    /* Read by screen readers and crawlers, never drawn (e.g. a product name
-       whose logo is shown instead). */
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0;
-      border: 0;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    /* ---------- Focus visibility ---------- */
-    a:focus-visible,
-    summary:focus-visible,
-    button:focus-visible,
-    .btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-      border-radius: 2px;
-    }
-
-    /* ---------- Sticky nav ---------- */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(255, 255, 255, 0.72);
-      -webkit-backdrop-filter: saturate(180%) blur(14px);
-      backdrop-filter: saturate(180%) blur(14px);
-      border-bottom: 1px solid var(--hairline);
-    }
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      height: 64px;
-    }
-    .nav-name {
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-size: 16px;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .nav-links {
-      display: flex;
-      gap: 22px;
-      align-items: center;
-    }
-    .nav-links a {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      letter-spacing: 0.02em;
+    .section-intro {
+      margin: 24px 0 0;
+      max-width: 680px;
+      font-size: clamp(19px, 2.2vw, 21px);
+      line-height: 1.55;
       color: var(--gray);
-      text-decoration: none;
-      transition: color 0.18s ease;
     }
-    .nav-links a:hover { color: var(--accent); }
+    .section-intro strong { color: var(--ink); font-weight: 600; }
+    .inline-link {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid var(--hairline);
+      transition: border-color 0.18s ease;
+    }
+    .inline-link:hover { border-color: var(--accent); }
 
     /* ---------- Hero ---------- */
-    .hero { padding-top: 92px; padding-bottom: 92px; }
-
+    .hero { padding-top: 104px; padding-bottom: 80px; }
     .kicker {
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      margin: 0 0 30px;
       color: var(--gray);
-      margin: 0 0 34px;
     }
     .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex: none;
-      position: relative;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent); flex: none; position: relative;
     }
     .dot::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
       background: var(--accent);
       animation: pulse 2.2s ease-out infinite;
     }
     @keyframes pulse {
-      0%   { transform: scale(1);   opacity: 0.6; }
-      70%  { transform: scale(2.6); opacity: 0; }
-      100% { transform: scale(2.6); opacity: 0; }
+      0% { transform: scale(1); opacity: 0.6; }
+      70%, 100% { transform: scale(2.6); opacity: 0; }
     }
-
     .headline {
       margin: 0;
       font-weight: 700;
-      font-size: clamp(42px, 8vw, 84px);
-      line-height: 1.02;
-      letter-spacing: -0.035em;
+      font-size: clamp(52px, 9vw, 112px);
+      line-height: 0.95;
+      letter-spacing: -0.045em;
     }
     .headline .line2 { display: block; }
-
     .lede {
-      margin: 34px 0 0;
-      max-width: 620px;
+      margin: 36px 0 0;
+      max-width: 660px;
       font-size: clamp(20px, 2.5vw, 24px);
-      line-height: 1.55;
+      line-height: 1.5;
       color: var(--gray);
     }
     .lede strong { color: var(--ink); font-weight: 600; }
-
-    .hero-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 26px;
-      margin-top: 40px;
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+    .hero-meta {
+      margin: 28px 0 0;
+      display: flex; flex-wrap: wrap; gap: 8px 22px;
+      color: var(--gray);
     }
-    .hero-links a {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      letter-spacing: 0.02em;
-      color: var(--ink);
-      text-decoration: none;
-      border-bottom: 1px solid var(--hairline);
-      padding-bottom: 3px;
-      transition: color 0.18s ease, border-color 0.18s ease;
-    }
-    .hero-links a:hover { color: var(--accent); border-color: var(--accent); }
-    .hero-links a::before { content: "↗ "; color: var(--gray); }
-    /* Same-page anchors point down the page, not off-site */
-    .hero-links a.is-anchor::before { content: "↓ "; }
+    .hero-meta a { color: var(--accent); text-decoration: none; }
+    .hero-meta a:hover { text-decoration: underline; }
 
-    /* ---------- Services (1px-gap grid via background trick) ---------- */
-    .services-grid {
+    /* ---------- Trust strip ---------- */
+    .trust { border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+    .trust-inner {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 16px 56px; padding-top: 28px; padding-bottom: 28px;
+    }
+    .trust-label { margin: 0; color: var(--gray); text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--fs-small); }
+    .trust-names { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 48px; margin: 0; padding: 0; }
+    .trust-names li { font-size: clamp(18px, 2.2vw, 22px); font-weight: 600; letter-spacing: -0.01em; }
+
+    /* ---------- Readiness promo ---------- */
+    .promo {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 28px;
+      padding: clamp(32px, 5vw, 56px);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--hairline);
-      border: 1px solid var(--hairline);
-    }
-    .service {
-      background: var(--bg);
-      padding: 32px 28px 36px;
-    }
-    .service-num {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      color: var(--accent);
-      letter-spacing: 0.04em;
-      margin: 0 0 20px;
-    }
-    .service h3 {
-      margin: 0 0 12px;
-      font-size: 23px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .service p {
-      margin: 0;
-      color: var(--gray);
-      font-size: var(--fs-text);
-      line-height: 1.55;
-    }
-    /* Inline links in body copy: accent, with an underline that lights up */
-    .service p a,
-    .engagement p a,
-    .exp-company a {
-      color: var(--accent);
-      text-decoration: none;
-      border-bottom: 1px solid var(--hairline);
-      transition: border-color 0.18s ease;
-    }
-    .service p a:hover,
-    .engagement p a:hover,
-    .exp-company a:hover { border-color: var(--accent); }
-
-    /* Embedded framing + engagement models */
-    .services-intro,
-    .exp-intro {
-      margin: -16px 0 40px;
-      max-width: 640px;
-      font-size: clamp(19px, 2.3vw, 22px);
-      line-height: 1.55;
-      color: var(--gray);
-    }
-    .services-intro strong { color: var(--ink); font-weight: 600; }
-
-    .engagements {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      margin-top: 40px;
-      padding-top: 36px;
-      border-top: 1px solid var(--hairline);
-    }
-    /* Two classes so it outranks `.engagement p`, which otherwise sets its size and colour */
-    .engagement .engagement-kicker {
-      margin: 0 0 10px;
-      font-size: var(--fs-meta);
-      color: var(--accent);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .engagement p {
-      margin: 0;
-      color: var(--gray);
-      font-size: var(--fs-text);
-      line-height: 1.55;
-    }
-    .engagement p strong { color: var(--ink); font-weight: 600; }
-
-    /* ---------- Trust strip (hero) ---------- */
-    .trust { margin-top: 52px; }
-    .trust-label {
-      color: var(--gray);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin: 0 0 14px;
-    }
-    .trust-names {
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 48px;
       align-items: center;
-      gap: 12px 26px;
-      margin: 0;
-      padding: 0;
     }
-    .trust-names li {
-      font-size: clamp(18px, 2.4vw, 22px);
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--ink);
-    }
-
-    /* ---------- Security & governance ---------- */
-    .gov-intro {
-      margin: -16px 0 44px;
-      max-width: 640px;
-      font-size: clamp(19px, 2.3vw, 22px);
-      line-height: 1.55;
-      color: var(--gray);
-    }
-    .gov-grid {
+    .promo .eyebrow { color: var(--on-dark-accent); }
+    .promo h2 { margin: 0; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.04; letter-spacing: -0.03em; }
+    .promo p.promo-text { margin: 20px 0 32px; font-size: 19px; line-height: 1.5; color: var(--on-dark); }
+    .sample {
+      background: var(--dark-2);
+      border-radius: 20px;
+      padding: 32px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 34px 48px;
+      gap: 18px;
     }
-    .gov-item h3 {
-      margin: 0 0 8px;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .gov-mark { color: var(--accent); margin-right: 6px; }
-    .gov-item p {
-      margin: 0;
-      color: var(--gray);
-      font-size: var(--fs-text);
-      line-height: 1.55;
-    }
+    .sample-label { margin: 0; color: #8a94a3; font-size: var(--fs-small); }
+    .bar-row { display: grid; gap: 6px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 15px; }
+    .bar { height: 8px; background: #2b3440; border-radius: 4px; }
+    .bar > span { display: block; height: 8px; border-radius: 4px; background: #7b93ff; }
+    .bar > span.is-low { background: #f0a35e; }
+    .sample-note { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--on-dark); }
+    .sample-note strong { color: #fff; }
 
-    /* ---------- Selected work (details/summary) ---------- */
-    .work-list {
-      border-top: 1px solid var(--hairline);
-    }
-    .work-item {
-      border-bottom: 1px solid var(--hairline);
-    }
-    .work-summary {
-      list-style: none;
-      cursor: pointer;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 26px 0;
-      transform: translateX(4px);
-      transition: transform 0.2s ease;
-    }
-    .work-summary::-webkit-details-marker { display: none; }
-    .work-summary:hover { transform: translateX(12px); }
-    .work-name {
-      font-size: clamp(24px, 3.8vw, 34px);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      transition: color 0.18s ease;
-    }
-    details[open] > .work-summary .work-name { color: var(--accent); }
-    /* Product logos stand in for the text name (own products only — never
-       client logos, see site-notes §3). The logo has alt="" and the name sits
-       beside it in a .visually-hidden span: indexers that skip short alt text
-       still get the name, and screen readers hear it once. Heights are tuned per logo so each
-       one's lettering matches the text names; Oloproof sits lower because
-       its descender takes up the bottom of the image. */
-    .work-wordmark {
-      display: inline-block; /* overrides the global img { display: block } reset */
-      width: auto;
-      height: 1.05em;
-      vertical-align: -0.12em;
-    }
-    .work-wordmark.is-olotalk  { height: 1.15em; }
-    .work-wordmark.is-oloproof { height: 1.05em; vertical-align: -0.3em; }
-    .work-wordmark.is-oloform  { height: 1em; vertical-align: -0.1em; }
-    .work-meta {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      color: var(--gray);
-      white-space: nowrap;
-      flex: none;
-    }
-    .work-toggle { color: var(--accent); margin-left: 6px; }
-    details[open] .work-toggle .plus { display: none; }
-    details:not([open]) .work-toggle .minus { display: none; }
+    /* ---------- Services ---------- */
+    .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 56px; }
+    .service { border-top: 2px solid var(--ink); padding-top: 24px; }
+    .service-num { margin: 0; color: var(--gray); }
+    .service h3 { margin: 12px 0; font-size: 26px; letter-spacing: -0.015em; }
+    .service p:last-child { margin: 0; font-size: var(--fs-text); line-height: 1.55; color: var(--gray); }
+    .engagements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; }
+    .engagement { background: var(--panel); border-radius: 20px; padding: 32px; }
+    .engagement h3 { margin: 0 0 10px; font-size: 21px; }
+    .engagement p { margin: 0; color: var(--gray); font-size: var(--fs-text); line-height: 1.55; }
+    .engagement p strong { color: var(--ink); }
 
-    .work-body {
-      padding: 4px 0 30px;
-      max-width: 680px;
-    }
-    .tags {
-      list-style: none;
+    /* ---------- Work ---------- */
+    .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; }
+    .card {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: clamp(28px, 3.5vw, 40px);
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 0 0 20px;
-      padding: 0;
+      flex-direction: column;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    .card:hover { transform: translateY(-3px); }
+    .card-meta { margin: 0; color: var(--gray); font-size: var(--fs-small); }
+    .card h3 { margin: 14px 0; font-size: clamp(28px, 3vw, 34px); letter-spacing: -0.02em; line-height: 1.1; }
+    .card p.card-text { margin: 0; font-size: var(--fs-text); line-height: 1.6; color: var(--gray); }
+    .card p.card-text strong { color: var(--ink); font-weight: 600; }
+    .card .case-links { margin-top: auto; padding-top: 24px; }
+    .card-featured {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: center;
+    }
+    .card-featured .case-links { margin-top: 0; }
+    .wordmark { display: inline-block; width: auto; height: 1em; vertical-align: -0.1em; }
+    .wordmark.is-olotalk { height: 1.15em; }
+    .wordmark.is-oloproof { vertical-align: -0.3em; }
+    .wordmark.is-olosafe { height: 1.2em; vertical-align: -0.2em; }
+    /* Oloskill's wordmark is type, not an image: Archivo, one weight per
+       letter (o 100 … l 900), "olo" in its coral. Per its brand book. */
+    .oloskill-mark { font-family: "Archivo", var(--sans); letter-spacing: -0.045em; font-size: 1.1em; line-height: 1; }
+    .oloskill-mark .olo { color: #b03c22; }
+    /* Icon + wordmark lockups for the two brands whose logo file has no icon */
+    .lockup { display: inline-flex; align-items: center; gap: 0.3em; vertical-align: middle; }
+    .lockup-icon { display: block; height: 1em; width: auto; flex: none; }
+    .lockup-icon.is-oloproof { height: 0.9em; }
+    .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; }
     .tags li {
-      font-family: var(--mono);
-      font-size: var(--fs-small);
-      letter-spacing: 0.02em;
-      color: var(--gray);
-      border: 1px solid var(--hairline);
-      border-radius: 999px;
-      padding: 4px 12px;
+      font-family: var(--mono); font-size: var(--fs-small); color: var(--gray);
+      border: 1px solid #d5d9df; border-radius: 999px; padding: 3px 12px; background: #fff;
     }
-    .work-body p {
-      margin: 0 0 18px;
-      color: var(--gray);
-      font-size: var(--fs-text);
-      line-height: 1.6;
-    }
-    .work-body p strong { color: var(--ink); font-weight: 600; }
-    .case-link {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      color: var(--accent);
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.18s ease;
-    }
-    .case-link:hover { border-color: var(--accent); }
+    .case-links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+    .case-link { font-family: var(--mono); font-size: var(--fs-meta); color: var(--accent); text-decoration: none; }
+    .case-link:hover { text-decoration: underline; }
     .case-link::after { content: " →"; }
-    .case-links { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+    .diagram { margin: 0; background: #fff; border-radius: 20px; padding: 28px; }
+    .diagram svg { width: 100%; height: auto; display: block; }
+    .diagram figcaption { font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; }
+
+    /* ---------- Governance ---------- */
+    .gov-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 40px; margin-top: 56px; }
+    .gov-item h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -0.01em; }
+    .gov-item p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--gray); }
 
     /* ---------- Experience ---------- */
+    .exp-list { margin-top: 48px; border-top: 1px solid var(--hairline); }
     .exp-row {
-      display: grid;
-      grid-template-columns: 160px 1fr;
-      gap: 24px;
-      padding: 24px 0;
-      border-bottom: 1px solid var(--hairline);
+      display: grid; grid-template-columns: 180px minmax(0, 1fr);
+      gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--hairline);
     }
-    .exp-row:first-of-type { border-top: 1px solid var(--hairline); }
-    .exp-date {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      color: var(--gray);
-      padding-top: 4px;
-    }
-    .exp-role {
-      margin: 0 0 4px;
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .exp-company { color: var(--gray); }
-    /* Role and company share one heading, so screen readers and crawlers
-       (including the Olotalk assistant's indexer) read "Senior Full-Stack
-       Developer, RBC" as a unit. Renders exactly like the two paragraphs it
-       replaced: the company keeps the 1em paragraph margins it used to get. */
-    .exp-head { margin: 0; font-size: inherit; font-weight: inherit; }
-    .exp-head .exp-role,
-    .exp-head .exp-company { display: block; }
-    .exp-head .exp-company { margin: 1em 0; }
-    .exp-detail {
-      margin: 8px 0 0;
-      color: var(--gray);
-      font-size: var(--fs-text);
-      line-height: 1.55;
-    }
-
-    .btn {
-      display: inline-block;
-      margin-top: 36px;
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      letter-spacing: 0.02em;
-      color: var(--ink);
-      text-decoration: none;
-      border: 1px solid var(--ink);
-      border-radius: 999px;
-      padding: 11px 22px;
-      transition: color 0.18s ease, border-color 0.18s ease;
-    }
-    .btn:hover { color: var(--accent); border-color: var(--accent); }
+    .exp-date { font-family: var(--mono); font-size: var(--fs-meta); color: var(--gray); padding-top: 4px; }
+    .exp-head { margin: 0; }
+    .exp-role { display: block; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+    .exp-company { display: block; margin-top: 4px; font-weight: 400; color: var(--gray); }
+    .exp-company a { color: var(--accent); text-decoration: none; }
+    .exp-detail { margin: 10px 0 0; color: var(--gray); font-size: var(--fs-text); line-height: 1.55; max-width: 720px; }
+    .exp-actions { margin-top: 36px; }
 
     /* ---------- Writing ---------- */
+    .posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 48px; }
     .post {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 22px 0;
-      border-bottom: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 16px;
+      border: 1px solid var(--hairline); border-radius: 20px; padding: 32px;
       text-decoration: none;
-      transform: translateX(0);
-      transition: transform 0.2s ease;
+      transition: border-color 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .post:first-of-type { border-top: 1px solid var(--hairline); }
-    .post:hover { transform: translateX(10px); }
-    .post-title {
-      font-size: clamp(21px, 2.8vw, 26px);
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      transition: color 0.18s ease;
-    }
+    .post:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .post-date { font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); }
+    .post-title { font-size: clamp(22px, 2.4vw, 26px); font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
     .post:hover .post-title { color: var(--accent); }
-    .post-date {
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      color: var(--gray);
-      white-space: nowrap;
-      flex: none;
-    }
-    .writing-note {
-      margin: 28px 0 0;
-      font-style: italic;
-      color: var(--gray);
-      font-size: var(--fs-text);
-    }
+    .writing-more { margin: 24px 0 0; color: var(--gray); }
+    .writing-more a { color: var(--accent); text-decoration: none; }
 
-    /* ---------- Footer ---------- */
-    .footer { border-top: 1px solid var(--hairline); }
-    .cta {
-      margin: 0;
-      font-weight: 700;
-      font-size: clamp(30px, 5.2vw, 52px);
-      line-height: 1.06;
-      letter-spacing: -0.03em;
-      max-width: 720px;
+    /* ---------- Contact ---------- */
+    .contact { margin-top: 140px; background: var(--accent); color: #fff; }
+    .contact-inner {
+      padding-top: 110px; padding-bottom: 48px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 56px; align-items: start;
     }
-    .fine-print {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 26px;
-      margin-top: 56px;
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      color: var(--gray);
-    }
-    .fine-print a {
-      color: var(--gray);
-      text-decoration: none;
-      transition: color 0.18s ease;
-    }
-    .fine-print a:hover { color: var(--accent); }
-    .fine-print .links { display: flex; gap: 20px; }
-
-    /* ---------- Contact form ---------- */
-    .contact-form {
-      margin: 44px 0 8px;
-      max-width: 560px;
-      display: grid;
-      gap: 20px;
-    }
+    .cta { margin: 0; font-size: clamp(42px, 6.4vw, 80px); line-height: 0.98; letter-spacing: -0.04em; }
+    .cta-sub { margin: 24px 0 0; font-size: clamp(20px, 2.4vw, 24px); color: #dfe5ff; }
+    .contact-form { background: #fff; color: var(--ink); border-radius: var(--radius); padding: 32px; display: grid; gap: 18px; }
     .field { display: grid; gap: 8px; }
-    .field label {
-      font-family: var(--mono);
-      font-size: var(--fs-small);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--gray);
-    }
-    .field input,
-    .field textarea {
-      font-family: var(--sans);
-      font-size: var(--fs-text);
-      color: var(--ink);
-      background: var(--bg);
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      padding: 12px 14px;
-      width: 100%;
+    .field label { font-family: var(--mono); font-size: var(--fs-small); letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray); }
+    .field input, .field textarea {
+      font-family: var(--sans); font-size: var(--fs-text); color: var(--ink); background: #fff;
+      border: 1px solid #d5d9df; border-radius: 10px; padding: 12px 14px; width: 100%;
     }
     .field textarea { min-height: 128px; resize: vertical; }
-    .field input:focus,
-    .field textarea:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-      border-color: var(--accent);
-    }
-    .btn-submit {
-      justify-self: start;
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      letter-spacing: 0.02em;
-      color: #fff;
-      background: var(--accent);
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 12px 24px;
-      cursor: pointer;
-      transition: opacity 0.18s ease;
-    }
-    .btn-submit:hover { opacity: 0.88; }
-    /* Honeypot: pushed off-screen; bots fill it and get rejected by Web3Forms */
-    .hp {
-      position: absolute !important;
-      left: -9999px !important;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-    }
-    .form-status {
-      margin: 2px 0 0;
-      font-family: var(--mono);
-      font-size: var(--fs-meta);
-      min-height: 1.2em;
-      color: var(--gray);
-    }
+    .field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+    .contact-form .btn { justify-self: start; }
+    .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+    .form-status { margin: 0; font-family: var(--mono); font-size: var(--fs-meta); min-height: 1.2em; color: var(--gray); }
     .form-status.is-ok { color: var(--accent); }
     .form-status.is-err { color: #c1121f; }
+    .fine-print {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 26px;
+      padding-top: 24px; padding-bottom: 40px; border-top: 1px solid #6f86f7;
+      font-family: var(--mono); font-size: var(--fs-meta); color: #dfe5ff;
+    }
+    .fine-print .links { display: flex; flex-wrap: wrap; gap: 20px; }
+    .fine-print a { color: #dfe5ff; text-decoration: none; }
+    .fine-print a:hover { color: #fff; text-decoration: underline; }
 
-    /* ---------- Motion layer (scroll reveals + micro-interactions) ---------- */
-    /* Reveal targets start hidden ONLY when JS is on and motion is allowed, so
-       no-JS and reduced-motion visitors always see content immediately. */
+    /* ---------- Motion: scroll reveals (JS on + motion allowed only) ---------- */
     @media (prefers-reduced-motion: no-preference) {
-      html.js .hero > *,
-      html.js #services .section-label,
-      html.js #services .services-intro,
-      html.js .service,
-      html.js .engagement,
-      html.js #governance .section-label,
-      html.js .gov-intro,
-      html.js .gov-item,
-      html.js #work .section-label,
-      html.js .work-item,
-      html.js #experience .section-label,
-      html.js .exp-intro,
-      html.js .exp-row,
-      html.js #experience .btn,
-      html.js #writing .section-label,
-      html.js .post,
-      html.js .writing-note,
-      html.js #contact .cta,
-      html.js .contact-form,
-      html.js #contact .fine-print {
+      html.js .reveal {
         opacity: 0;
-        transform: translateY(22px) scale(0.97);
-        filter: blur(6px);
-        transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-                    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-                    filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        transform: translateY(24px);
+        transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
       }
-      html.js .is-visible {
-        opacity: 1 !important;
-        transform: none !important;
-        filter: none !important;
-      }
-
-      /* Hero: cascade in on load */
-      html.js .hero .headline   { transition-delay: 0.12s; }
-      html.js .hero .lede       { transition-delay: 0.24s; }
-      html.js .hero .hero-links { transition-delay: 0.36s; }
-      html.js .hero .trust      { transition-delay: 0.48s; }
-
-      /* Stagger for items that enter together */
-      html.js .services-grid .service:nth-child(2)  { transition-delay: 0.12s; }
-      html.js .services-grid .service:nth-child(3)  { transition-delay: 0.24s; }
-      html.js .engagements .engagement:nth-child(2) { transition-delay: 0.12s; }
-      html.js .gov-item:nth-child(2)                { transition-delay: 0.08s; }
-      html.js .gov-item:nth-child(3)                { transition-delay: 0.14s; }
-      html.js .gov-item:nth-child(4)                { transition-delay: 0.20s; }
-      html.js .gov-item:nth-child(5)                { transition-delay: 0.26s; }
-      html.js .gov-item:nth-child(6)                { transition-delay: 0.32s; }
-      html.js .work-item:nth-of-type(2)             { transition-delay: 0.10s; }
-      html.js .work-item:nth-of-type(3)             { transition-delay: 0.20s; }
-      html.js .work-item:nth-of-type(4)             { transition-delay: 0.30s; }
-      html.js .work-item:nth-of-type(5)             { transition-delay: 0.40s; }
-      html.js #writing .post:nth-of-type(2)         { transition-delay: 0.10s; }
+      html.js .reveal.is-visible { opacity: 1; transform: none; }
+      html.js .hero .reveal:nth-child(2) { transition-delay: 0.08s; }
+      html.js .hero .reveal:nth-child(3) { transition-delay: 0.16s; }
+      html.js .hero .reveal:nth-child(4) { transition-delay: 0.24s; }
+      html.js .hero .reveal:nth-child(5) { transition-delay: 0.32s; }
     }
-
-    /* Work row: ease the body in when a project is opened */
-    details[open] .work-body {
-      animation: workReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    @keyframes workReveal {
-      from { opacity: 0; transform: translateY(-8px); }
-      to   { opacity: 1; transform: none; }
-    }
-
-    /* Nav links: an underline that draws in on hover/focus */
-    .nav-links a { position: relative; }
-    .nav-links a::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -4px;
-      height: 1px;
-      background: var(--accent);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.22s ease;
-    }
-    .nav-links a:hover::after,
-    .nav-links a:focus-visible::after { transform: scaleX(1); }
 
     /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .promo, .card-featured, .contact-inner { grid-template-columns: 1fr; }
+      .gov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 720px) {
-      .services-grid { grid-template-columns: 1fr; }
-      .gov-grid { grid-template-columns: 1fr; gap: 28px; }
-      .engagements { grid-template-columns: 1fr; gap: 28px; }
+      .section { padding-top: 88px; }
+      .hero { padding-top: 72px; padding-bottom: 60px; }
+      .cols3, .engagements, .work-grid, .gov-grid, .posts { grid-template-columns: 1fr; }
       .exp-row { grid-template-columns: 1fr; gap: 6px; }
       .exp-date { padding-top: 0; }
-      .nav-links { gap: 14px; }
-      .section { padding-top: 64px; padding-bottom: 64px; }
-      .hero { padding-top: 68px; padding-bottom: 68px; }
+      .contact { margin-top: 100px; }
+      .contact-inner { padding-top: 80px; }
     }
-    @media (max-width: 680px) {
-      /* Keep the nav usable: drop the middle links, keep Contact reachable.
-         Six links at --fs-meta need ~640px, so this kicks in before that. */
-      .nav-links a.nav-hide { display: none; }
-    }
-    @media (max-width: 560px) {
-      /* Stack each project's name over its meta line instead of overflowing */
-      .work-summary { flex-direction: column; align-items: flex-start; gap: 6px; }
-      .work-meta { white-space: normal; }
-    }
-
-    /* ---------- Reduced motion ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-      }
-      .dot::after { display: none; }
-    }
+    @media (prefers-reduced-motion: reduce) { .dot::after { display: none; } }
   </style>
 </head>
 <body>
 
-  <!-- ================= NAV ================= -->
   <header class="nav">
     <div class="wrap nav-inner">
       <a class="nav-name" href="#top">Gustave Nganso</a>
       <nav class="nav-links" aria-label="Primary">
         <a class="nav-hide" href="#services">Services</a>
-        <a class="nav-hide" href="#governance">Governance</a>
         <a class="nav-hide" href="#work">Work</a>
         <a class="nav-hide" href="#experience">Experience</a>
         <a class="nav-hide" href="#writing">Writing</a>
-        <a href="#contact">Contact</a>
+        <a class="nav-hide" href="/readiness">Readiness check</a>
+        <a class="nav-cta" href="#contact">Get in touch</a>
       </nav>
     </div>
   </header>
@@ -787,33 +317,33 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
 
     <!-- ================= HERO ================= -->
     <section class="hero wrap" aria-label="Introduction">
-      <p class="kicker mono">
+      <p class="kicker mono reveal">
         <span class="dot" aria-hidden="true"></span>
         Toronto, Canada · Founder, Olochat AI Inc. · taking on new clients
       </p>
-
-      <h1 class="headline">
+      <h1 class="headline reveal">
         AI in your company.
         <span class="line2 accent">I'm on it.</span>
       </h1>
-
-      <p class="lede">
+      <p class="lede reveal">
         A lot of companies are stuck at <strong>&ldquo;we should be using
         AI.&rdquo;</strong> Getting to something real, running in
         production, is the hard part. That&rsquo;s what I do.
       </p>
+      <div class="hero-actions reveal">
+        <a class="btn btn-primary" href="/readiness">Check your AI readiness &rarr;</a>
+        <a class="btn btn-ghost" href="#contact">Tell me what you&rsquo;re building</a>
+      </div>
+      <p class="hero-meta mono reveal">
+        <span>See who you&rsquo;d be working with:</span>
+        <a href="https://www.linkedin.com/in/gnganso/" rel="me">LinkedIn &rarr;</a>
+        <a href="https://github.com/etobicoke" rel="me">GitHub &rarr;</a>
+      </p>
+    </section>
 
-      <nav class="hero-links" aria-label="Elsewhere">
-        <!-- Profile links -->
-        <a href="https://github.com/etobicoke" rel="me">GitHub</a>
-        <a href="https://www.linkedin.com/in/gnganso/" rel="me">LinkedIn</a>
-        <a href="https://olochat.ca">olochat.ca</a>
-        <!-- Contact is the form at the bottom of this page, not an email address -->
-        <a class="is-anchor" href="#contact">Get in touch</a>
-      </nav>
-
-      <!-- Trust strip: named enterprise clients as an at-a-glance credibility bar -->
-      <div class="trust" aria-label="Clients I have shipped production work for">
+    <!-- Trust strip: names, not logos (site-notes §3) -->
+    <div class="trust" aria-label="Clients I have shipped production work for">
+      <div class="wrap trust-inner">
         <p class="trust-label mono">Trusted with production systems at</p>
         <ul class="trust-names">
           <li>RBC</li>
@@ -822,23 +352,46 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           <li>CIBC / Simplii</li>
         </ul>
       </div>
+    </div>
+
+    <!-- ================= READINESS PROMO ================= -->
+    <section class="section wrap" aria-labelledby="promo-title">
+      <div class="promo reveal">
+        <div>
+          <p class="eyebrow">Free · about 4 minutes · nothing to sign up for</p>
+          <h2 id="promo-title">Is your company ready for AI in production?</h2>
+          <p class="promo-text">
+            Eight questions about your use case, data, governance and team. You
+            get an honest read on where you stand, what to fix first, and
+            whether to skip it for now. Come back and retake it as things change.
+          </p>
+          <a class="btn btn-light" href="/readiness">Start the check &rarr;</a>
+        </div>
+        <div class="sample" aria-label="Sample result, illustrative only">
+          <p class="sample-label mono">SAMPLE RESULT · illustrative</p>
+          <div class="bar-row"><div class="bar-head"><span>Use case</span><span class="mono">Ready</span></div><div class="bar"><span style="width: 100%"></span></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Data</span><span class="mono">Gap</span></div><div class="bar"><span class="is-low" style="width: 25%"></span></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Governance</span><span class="mono">Needs work</span></div><div class="bar"><span style="width: 75%"></span></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Team</span><span class="mono">Needs work</span></div><div class="bar"><span style="width: 50%"></span></div></div>
+          <p class="sample-note">Verdict: <strong>start with a pilot</strong>, and find out where the content lives and who can see it first.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ================= SERVICES ================= -->
-    <section class="section wrap" id="services" aria-labelledby="services-label">
-      <h2 class="section-label" id="services-label">How I work with companies</h2>
-
-      <p class="services-intro">
+    <section class="section wrap" id="services" aria-labelledby="services-title">
+      <p class="eyebrow reveal">How I work with companies</p>
+      <h2 class="section-title reveal" id="services-title">Embedded in your team. AI running in production, not a deck about it.</h2>
+      <p class="section-intro reveal">
         I work <strong>embedded in your team</strong> &mdash; in your codebase,
-        your standups, your stack &mdash; and what I hand over is AI running in
-        production, not a deck about it. I handle the <strong>strategy up
+        your standups, your stack. I handle the <strong>strategy up
         front</strong>, the build in the middle, and a clean <strong>handover at
         the end</strong>.
       </p>
 
-      <div class="services-grid">
-        <article class="service">
-          <p class="service-num">01 · Assess</p>
+      <div class="cols3">
+        <article class="service reveal">
+          <p class="service-num mono">01 · Assess</p>
           <h3>AI opportunity audit</h3>
           <p>
             I go through your business and find the few places AI is worth the
@@ -846,9 +399,8 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
             it&rdquo; on everything else.
           </p>
         </article>
-
-        <article class="service">
-          <p class="service-num">02 · Build</p>
+        <article class="service reveal">
+          <p class="service-num mono">02 · Build</p>
           <h3>Integration &amp; custom builds</h3>
           <p>
             RAG assistants, document and email automation, AI features inside
@@ -856,31 +408,29 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
             after I leave.
           </p>
         </article>
-
-        <article class="service">
-          <p class="service-num">03 · Enable</p>
+        <article class="service reveal">
+          <p class="service-num mono">03 · Enable</p>
           <h3>Team training &amp; handover</h3>
           <p>
             I don&rsquo;t want to be a dependency. I document what I build, walk
             your team through it, and hand over something they can run and
             change on their own &mdash; with structured AI training through
-            <a href="https://olochat.ca">Olochat AI</a> when a whole team needs
-            to come up to speed.
+            <a class="inline-link" href="https://oloskill.com">Oloskill</a> when
+            a whole team needs to come up to speed.
           </p>
         </article>
       </div>
 
-      <!-- Two engagement models: solo, or an embedded senior team -->
       <div class="engagements">
-        <div class="engagement">
-          <p class="engagement-kicker mono">Work with me</p>
+        <div class="engagement reveal">
+          <h3>Work with me</h3>
           <p>
             I do the work myself, start to finish. Best fit for a focused build
             or a company&rsquo;s first AI project.
           </p>
         </div>
-        <div class="engagement">
-          <p class="engagement-kicker mono">Work with my team</p>
+        <div class="engagement reveal">
+          <h3>Work with my team</h3>
           <p>
             For bigger jobs, I bring in my team at <strong>Olochat AI
             Inc.</strong> &mdash; vetted <strong>senior developers</strong> who
@@ -891,98 +441,23 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
       </div>
     </section>
 
-    <!-- ================= SECURITY & GOVERNANCE ================= -->
-    <section class="section wrap" id="governance" aria-labelledby="gov-label">
-      <h2 class="section-label" id="gov-label">Security &amp; governance</h2>
-
-      <p class="gov-intro">
-        Enterprise AI lives or dies on the boring parts: where the data sits,
-        who&rsquo;s allowed to see what, and whether you can prove what the
-        system did. I build for those from the first commit, not the last
-        sprint.
-      </p>
-
-      <div class="gov-grid">
-        <article class="gov-item">
-          <h3><span class="gov-mark" aria-hidden="true">&rarr;</span> Your data stays in your cloud</h3>
-          <p>
-            Everything deploys into your own AWS, Azure, or GCP account, inside
-            your network boundary. Your data isn&rsquo;t sent anywhere it
-            shouldn&rsquo;t be, and it&rsquo;s never used to train a model.
-          </p>
-        </article>
-
-        <article class="gov-item">
-          <h3><span class="gov-mark" aria-hidden="true">&rarr;</span> Access control at the retrieval layer</h3>
-          <p>
-            Per-user permissions are enforced before anything reaches a model,
-            not bolted on afterward. People only see answers built from
-            documents they&rsquo;re already allowed to read.
-          </p>
-        </article>
-
-        <article class="gov-item">
-          <h3><span class="gov-mark" aria-hidden="true">&rarr;</span> Auditable by design</h3>
-          <p>
-            Every answer cites the sources it came from, and key decisions are
-            logged. When someone asks why the system said what it said, you can
-            actually show them.
-          </p>
-        </article>
-
-        <article class="gov-item">
-          <h3><span class="gov-mark" aria-hidden="true">&rarr;</span> Model-neutral</h3>
-          <p>
-            Claude, OpenAI, Azure OpenAI, or open-weight models on your own
-            hardware &mdash; chosen to fit your risk, latency, and cost profile.
-            You&rsquo;re never locked to one vendor.
-          </p>
-        </article>
-
-        <article class="gov-item">
-          <h3><span class="gov-mark" aria-hidden="true">&rarr;</span> Inside your process, not around it</h3>
-          <p>
-            I work under your NDA and MSA, through your security review, and
-            alongside your InfoSec and platform teams &mdash; not in a shadow
-            project that has to be re-approved later.
-          </p>
-        </article>
-
-        <article class="gov-item">
-          <h3><span class="gov-mark" aria-hidden="true">&rarr;</span> Evals and monitoring from day one</h3>
-          <p>
-            Quality is measured against a real evaluation set before anything
-            ships, and watched for drift after. &ldquo;It feels better&rdquo;
-            never gets to decide a release.
-          </p>
-        </article>
-      </div>
-    </section>
-
     <!-- ================= SELECTED WORK ================= -->
-    <section class="section wrap" id="work" aria-labelledby="work-label">
-      <h2 class="section-label" id="work-label">Selected work</h2>
+    <section class="section wrap" id="work" aria-labelledby="work-title">
+      <p class="eyebrow reveal">Selected work</p>
+      <h2 class="section-title reveal" id="work-title">Things I built that run.</h2>
 
-      <div class="work-list">
-        <!-- Olotalk / Olochat AI — open by default -->
-        <details class="work-item" open>
-          <summary class="work-summary">
-            <span class="work-name">
-              <span class="visually-hidden">Olotalk</span><img class="work-wordmark is-olotalk" src="/assets/images/logos/olotalk-logo.svg" alt="" width="155" height="35" loading="lazy" decoding="async" />
-              <span class="work-toggle mono" aria-hidden="true"><span class="plus">+</span><span class="minus">–</span></span>
-            </span>
-            <span class="work-meta">2025–Now · Olochat AI · RAG platform</span>
-          </summary>
-          <div class="work-body">
+      <div class="work-grid">
+        <!-- Olotalk: featured, with the architecture diagram -->
+        <article class="card card-featured reveal">
+          <div>
+            <p class="card-meta mono">2025–Now · Olochat AI · RAG platform</p>
+            <h3>
+              <span class="visually-hidden">Olotalk</span><img class="wordmark is-olotalk" src="/assets/images/logos/olotalk-logo.svg" alt="" width="155" height="35" loading="lazy" decoding="async" />
+            </h3>
             <ul class="tags">
-              <li>RAG</li>
-              <li>Hybrid search</li>
-              <li>Qdrant</li>
-              <li>Open-weight LLMs</li>
-              <li>TypeScript</li>
-              <li>Rust</li>
+              <li>RAG</li><li>Hybrid search</li><li>Qdrant</li><li>Open-weight LLMs</li><li>TypeScript</li><li>Rust</li>
             </ul>
-            <p>
+            <p class="card-text">
               <strong>Shipped a production AI assistant that answers only from
               a company&rsquo;s own content</strong> &mdash; the flagship
               product of my company, Olochat AI Inc. A business adds it to its
@@ -992,296 +467,275 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
               keyword retrieval over Qdrant, PostgreSQL, Redis, and ClickHouse,
               in English, French, and German, with blue/green deploys.
             </p>
-
-            <!-- Olotalk architecture diagram: inline SVG, styled with presentation
-                 attributes + literal token hex (no nested <style> for Astro to scope) -->
-            <figure style="margin: 28px 0; text-align: left;">
-              <svg viewBox="0 0 360 422" role="img" aria-label="Olotalk RAG pipeline. Ingest: the company's own website is chunked by page structure and embedded into Qdrant. Serve: a visitor question runs a hybrid semantic and keyword search, and an open-weight LLM writes a grounded reply. Deployed blue/green." style="width: 100%; max-width: 440px; height: auto; display: block;">
-                <defs>
-                  <marker id="olo-ah" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="6.2" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#aab0b8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
-                </defs>
-                <text x="30" y="16" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10" fill="#4a525c" letter-spacing="0.08em">INGEST · once per site</text>
-                <rect x="30" y="26" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
-                <text x="180" y="48" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Company&#39;s own website</text>
-                <text x="180" y="64" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">the content it will answer from</text>
-                <line x1="180" y1="74" x2="180" y2="94" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
-                <rect x="30" y="96" width="300" height="48" rx="8" fill="#ffffff" stroke="#2547f4" stroke-width="1.6"/>
-                <text x="180" y="118" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#2547f4">Chunk + embed &#8594; Qdrant</text>
-                <text x="180" y="134" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">chunks follow the page&#39;s own structure</text>
-                <line x1="30" y1="162" x2="330" y2="162" stroke="#e6e8eb" stroke-width="1"/>
-                <text x="30" y="180" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10" fill="#4a525c" letter-spacing="0.08em">SERVE · live chat, every visitor</text>
-                <rect x="30" y="190" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
-                <text x="180" y="212" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Visitor question</text>
-                <text x="180" y="228" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">in the site&#39;s live chat widget</text>
-                <line x1="180" y1="238" x2="180" y2="258" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
-                <rect x="30" y="260" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
-                <text x="180" y="282" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Hybrid retrieval &#8594; LLM</text>
-                <text x="180" y="298" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">semantic + keyword search, then answer</text>
-                <line x1="180" y1="308" x2="180" y2="328" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
-                <rect x="30" y="330" width="300" height="48" rx="8" fill="#ffffff" stroke="#2547f4" stroke-width="1.6"/>
-                <text x="180" y="352" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#2547f4">Grounded reply</text>
-                <text x="180" y="368" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">answers only from the company&#39;s content</text>
-                <text x="180" y="402" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c" letter-spacing="0.02em">English · French · German · blue/green deploys</text>
-              </svg>
-              <figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 440px;">Olotalk&rsquo;s RAG pipeline: a company&rsquo;s own content, chunked by page structure into Qdrant, then answered live by an open-weight model &mdash; grounded in their content, not the open web.</figcaption>
-            </figure>
-
-            <div class="case-links">
+            <div class="case-links" style="padding-top: 24px;">
               <a class="case-link" href="https://olotalk.com">Visit olotalk.com</a>
               <a class="case-link" href="https://wordpress.org/plugins/olotalk-grounded-ai-assistant/">WordPress plugin</a>
-              <a class="case-link" href="https://olochat.ca">Olochat AI Inc. · olochat.ca</a>
             </div>
           </div>
-        </details>
 
-        <!-- Oloproof / Olochat AI — AI evaluation -->
-        <details class="work-item">
-          <summary class="work-summary">
-            <span class="work-name">
-              <span class="visually-hidden">Oloproof</span><img class="work-wordmark is-oloproof" src="/assets/images/logos/oloproof-logo.svg" alt="" width="135" height="32" loading="lazy" decoding="async" />
-              <span class="work-toggle mono" aria-hidden="true"><span class="plus">+</span><span class="minus">–</span></span>
-            </span>
-            <span class="work-meta">2026–Now · Olochat AI · AI evaluation</span>
-          </summary>
-          <div class="work-body">
-            <ul class="tags">
-              <li>LLM evals</li>
-              <li>LLM-as-judge</li>
-              <li>Statistics</li>
-              <li>Python</li>
-              <li>Next.js</li>
-              <li>PostgreSQL</li>
-            </ul>
-            <p>
-              <strong>Built a release gate that says whether a change to an AI
-              system actually made it better.</strong> Each release gets a
-              pass, a fail, or &ldquo;not enough evidence yet&rdquo; &mdash;
-              decided on confidence intervals, not averages. AI judges are
-              checked against human labels before they&rsquo;re allowed to
-              gate anything, and every statistical method has a written spec
-              and simulation tests of its error rate. In public alpha: a CLI
-              on PyPI and a hosted workbench.
-            </p>
-            <div class="case-links">
-              <a class="case-link" href="https://oloproof.com">Visit oloproof.com</a>
-              <a class="case-link" href="https://pypi.org/project/oloproof/">oloproof on PyPI</a>
-            </div>
-          </div>
-        </details>
+          <!-- Olotalk architecture diagram: inline SVG with literal token hex -->
+          <figure class="diagram">
+            <svg viewBox="0 0 360 422" role="img" aria-label="Olotalk RAG pipeline. Ingest: the company's own website is chunked by page structure and embedded into Qdrant. Serve: a visitor question runs a hybrid semantic and keyword search, and an open-weight LLM writes a grounded reply. Deployed blue/green.">
+              <defs>
+                <marker id="olo-ah" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="6.2" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#aab0b8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
+              </defs>
+              <text x="30" y="16" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10" fill="#4a525c" letter-spacing="0.08em">INGEST · once per site</text>
+              <rect x="30" y="26" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
+              <text x="180" y="48" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Company&#39;s own website</text>
+              <text x="180" y="64" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">the content it will answer from</text>
+              <line x1="180" y1="74" x2="180" y2="94" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
+              <rect x="30" y="96" width="300" height="48" rx="8" fill="#ffffff" stroke="#2547f4" stroke-width="1.6"/>
+              <text x="180" y="118" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#2547f4">Chunk + embed &#8594; Qdrant</text>
+              <text x="180" y="134" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">chunks follow the page&#39;s own structure</text>
+              <line x1="30" y1="162" x2="330" y2="162" stroke="#e6e8eb" stroke-width="1"/>
+              <text x="30" y="180" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10" fill="#4a525c" letter-spacing="0.08em">SERVE · live chat, every visitor</text>
+              <rect x="30" y="190" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
+              <text x="180" y="212" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Visitor question</text>
+              <text x="180" y="228" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">in the site&#39;s live chat widget</text>
+              <line x1="180" y1="238" x2="180" y2="258" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
+              <rect x="30" y="260" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
+              <text x="180" y="282" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Hybrid retrieval &#8594; LLM</text>
+              <text x="180" y="298" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">semantic + keyword search, then answer</text>
+              <line x1="180" y1="308" x2="180" y2="328" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
+              <rect x="30" y="330" width="300" height="48" rx="8" fill="#ffffff" stroke="#2547f4" stroke-width="1.6"/>
+              <text x="180" y="352" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#2547f4">Grounded reply</text>
+              <text x="180" y="368" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">answers only from the company&#39;s content</text>
+              <text x="180" y="402" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c" letter-spacing="0.02em">English · French · German · blue/green deploys</text>
+            </svg>
+            <figcaption>Olotalk&rsquo;s RAG pipeline: a company&rsquo;s own content, chunked by page structure into Qdrant, then answered live by an open-weight model &mdash; grounded in their content, not the open web.</figcaption>
+          </figure>
+        </article>
 
-        <!-- Oloform / Olochat AI — workflow app generator (platform not hosted yet) -->
-        <details class="work-item">
-          <summary class="work-summary">
-            <span class="work-name">
-              <span class="visually-hidden">Oloform</span><img class="work-wordmark is-oloform" src="/assets/images/logos/oloform-logo.svg" alt="" width="171" height="30" loading="lazy" decoding="async" />
-              <span class="work-toggle mono" aria-hidden="true"><span class="plus">+</span><span class="minus">–</span></span>
-            </span>
-            <span class="work-meta">2026 · Olochat AI · In development</span>
-          </summary>
-          <div class="work-body">
-            <ul class="tags">
-              <li>Rust</li>
-              <li>Code generation</li>
-              <li>Sandboxing</li>
-              <li>PostgreSQL</li>
-              <li>React</li>
-              <li>Open-weight LLMs</li>
-            </ul>
-            <p>
-              <strong>Turns a plain-language description of a business
-              workflow into a tested app the customer owns.</strong> An LLM
-              drafts the spec for a request, approval, or review flow; a
-              deterministic Rust compiler generates the app, byte-identical on
-              every run. Model output is treated as untrusted: every check runs
-              in a locked-down sandbox, and nothing ships until a person
-              approves that exact build.
-            </p>
-            <div class="case-links">
-              <a class="case-link" href="https://oloform.com">Join the waitlist at oloform.com</a>
-            </div>
+        <article class="card reveal">
+          <p class="card-meta mono">2026–Now · Olochat AI · AI evaluation</p>
+          <h3><span class="visually-hidden">Oloproof</span><span class="lockup"><img class="lockup-icon is-oloproof" src="/assets/images/logos/oloproof-icon.svg" alt="" width="499" height="300" loading="lazy" decoding="async" /><img class="wordmark is-oloproof" src="/assets/images/logos/oloproof-logo.svg" alt="" width="135" height="32" loading="lazy" decoding="async" /></span></h3>
+          <ul class="tags"><li>LLM evals</li><li>LLM-as-judge</li><li>Statistics</li><li>Python</li></ul>
+          <p class="card-text">
+            <strong>A release gate that says whether a change to an AI system
+            actually made it better.</strong> Each release gets a pass, a fail,
+            or &ldquo;not enough evidence yet&rdquo; &mdash; decided on
+            confidence intervals, not averages. AI judges are checked against
+            human labels before they gate anything. In public alpha: a CLI on
+            PyPI and a hosted workbench.
+          </p>
+          <div class="case-links">
+            <a class="case-link" href="https://oloproof.com">Visit oloproof.com</a>
+            <a class="case-link" href="https://pypi.org/project/oloproof/">oloproof on PyPI</a>
           </div>
-        </details>
+        </article>
 
-        <!-- BMO — cloud-migration diff tool -->
-        <details class="work-item">
-          <summary class="work-summary">
-            <span class="work-name">
-              Cloud Migration Diff
-              <span class="work-toggle mono" aria-hidden="true"><span class="plus">+</span><span class="minus">–</span></span>
-            </span>
-            <span class="work-meta">2024–25 · BMO · Cloud tooling</span>
-          </summary>
-          <div class="work-body">
-            <ul class="tags">
-              <li>Next.js</li>
-              <li>AWS Lambda</li>
-              <li>IAM / STS</li>
-              <li>DynamoDB</li>
-              <li>S3</li>
-            </ul>
-            <p>
-              <strong>Made cloud-migration config reviews readable.</strong> A
-              Next.js and Lambda tool that parses and color-codes the
-              differences between on-prem and cloud JSON configs, with secure
-              access boundaries via AWS IAM roles, policies, and STS.
-            </p>
+        <article class="card reveal">
+          <p class="card-meta mono">2026 · Olochat AI · In development</p>
+          <h3><span class="visually-hidden">Oloform</span><img class="wordmark" src="/assets/images/logos/oloform-logo.svg" alt="" width="171" height="30" loading="lazy" decoding="async" /></h3>
+          <ul class="tags"><li>Rust</li><li>Code generation</li><li>Sandboxing</li><li>Open-weight LLMs</li></ul>
+          <p class="card-text">
+            <strong>Turns a plain-language description of a business workflow
+            into a tested app the customer owns.</strong> An LLM drafts the
+            spec; a deterministic Rust compiler generates the app,
+            byte-identical on every run. Model output is treated as untrusted,
+            and nothing ships until a person approves that exact build.
+          </p>
+          <div class="case-links">
+            <a class="case-link" href="https://oloform.com">Join the waitlist at oloform.com</a>
           </div>
-        </details>
+        </article>
 
-        <!-- RBC — risk-exploration visualization -->
-        <details class="work-item">
-          <summary class="work-summary">
-            <span class="work-name">
-              Risk Explorer
-              <span class="work-toggle mono" aria-hidden="true"><span class="plus">+</span><span class="minus">–</span></span>
-            </span>
-            <span class="work-meta">2022–24 · RBC · Data viz + LLM</span>
-          </summary>
-          <div class="work-body">
-            <ul class="tags">
-              <li>React</li>
-              <li>Redux</li>
-              <li>Python / Django</li>
-              <li>Graph algorithms</li>
-              <li>LLM tooling</li>
-            </ul>
-            <p>
-              <strong>Let risk analysts trace relationships across their
-              data.</strong> An interactive tool of draggable, interconnected
-              charts wired together with Dijkstra and topological sorting, plus
-              exploratory LLM tooling for data insights.
-            </p>
+        <article class="card reveal">
+          <p class="card-meta mono">Olochat AI · AI training</p>
+          <h3 aria-label="Oloskill"><span class="lockup" aria-hidden="true"><svg class="lockup-icon" viewBox="0 0 100 100" width="34" height="34"><rect width="100" height="100" rx="22" fill="#3a1f3d"/><rect x="23.5" y="22" width="4" height="56" fill="#c9b8e8"/><rect x="35.5" y="22" width="11" height="56" fill="#c9b8e8"/><rect x="54.5" y="22" width="22" height="56" fill="#ff7a59"/></svg><span class="oloskill-mark"><span class="olo"><span style="font-weight:100">o</span><span style="font-weight:200">l</span><span style="font-weight:300">o</span></span><span style="font-weight:400">s</span><span style="font-weight:500">k</span><span style="font-weight:700">i</span><span style="font-weight:800">l</span><span style="font-weight:900">l</span></span></span></h3>
+          <ul class="tags"><li>Training</li><li>Coding with AI</li><li>AI compliance</li><li>EN / FR</li></ul>
+          <p class="card-text">
+            <strong>AI training for teams, so they can run what gets
+            built.</strong> Structured courses on coding with AI and AI
+            compliance, in English and French &mdash; the enablement side of
+            every engagement.
+          </p>
+          <div class="case-links">
+            <a class="case-link" href="https://oloskill.com">Visit oloskill.com</a>
           </div>
-        </details>
+        </article>
+
+        <article class="card reveal">
+          <p class="card-meta mono">2026 · Olochat AI · In development</p>
+          <h3><span class="visually-hidden">Olosafe</span><img class="wordmark is-olosafe" src="/assets/images/logos/olosafe-logo.svg" alt="" width="164" height="40" loading="lazy" decoding="async" /></h3>
+          <ul class="tags"><li>Storage</li><li>AI agents</li><li>Connectors</li><li>Encryption</li></ul>
+          <p class="card-text">
+            <strong>Your data. One home.</strong> AI-native storage that brings
+            files, email and photos from many accounts into one place. Agents
+            investigate and propose what to keep, move or reclaim, and nothing
+            is removed without explicit approval.
+          </p>
+          <div class="case-links">
+            <a class="case-link" href="https://olosafe.tech">Visit olosafe.tech</a>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <p class="card-meta mono">2022–24 · RBC · Data viz + LLM</p>
+          <h3>Risk Explorer</h3>
+          <ul class="tags"><li>React</li><li>Python / Django</li><li>Graph algorithms</li><li>LLM tooling</li></ul>
+          <p class="card-text">
+            <strong>Let risk analysts trace relationships across their
+            data.</strong> An interactive tool of draggable, interconnected
+            charts wired together with Dijkstra and topological sorting, plus
+            exploratory LLM tooling for data insights.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <p class="card-meta mono">2024–25 · BMO · Cloud tooling</p>
+          <h3>Cloud Migration Diff</h3>
+          <ul class="tags"><li>Next.js</li><li>AWS Lambda</li><li>IAM / STS</li><li>DynamoDB</li></ul>
+          <p class="card-text">
+            <strong>Made cloud-migration config reviews readable.</strong> A
+            Next.js and Lambda tool that parses and color-codes the differences
+            between on-prem and cloud JSON configs, with secure access
+            boundaries via AWS IAM roles, policies, and STS.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= SECURITY & GOVERNANCE ================= -->
+    <section class="section wrap" id="governance" aria-labelledby="gov-title">
+      <p class="eyebrow reveal">Security &amp; governance</p>
+      <h2 class="section-title reveal" id="gov-title">Built for the boring parts from the first commit.</h2>
+      <p class="section-intro reveal">
+        Enterprise AI lives or dies on where the data sits, who&rsquo;s allowed
+        to see what, and whether you can prove what the system did.
+      </p>
+      <div class="gov-grid">
+        <article class="gov-item reveal">
+          <h3>Your data stays in your cloud</h3>
+          <p>Everything deploys into your own AWS, Azure, or GCP account, inside your network boundary. Your data isn&rsquo;t sent anywhere it shouldn&rsquo;t be, and it&rsquo;s never used to train a model.</p>
+        </article>
+        <article class="gov-item reveal">
+          <h3>Access control at the retrieval layer</h3>
+          <p>Per-user permissions are enforced before anything reaches a model. People only see answers built from documents they&rsquo;re already allowed to read.</p>
+        </article>
+        <article class="gov-item reveal">
+          <h3>Auditable by design</h3>
+          <p>Every answer cites the sources it came from, and key decisions are logged. When someone asks why the system said what it said, you can show them.</p>
+        </article>
+        <article class="gov-item reveal">
+          <h3>Model-neutral</h3>
+          <p>Claude, OpenAI, Azure OpenAI, or open-weight models on your own hardware &mdash; chosen to fit your risk, latency, and cost profile. Never locked to one vendor.</p>
+        </article>
+        <article class="gov-item reveal">
+          <h3>Inside your process, not around it</h3>
+          <p>I work under your NDA and MSA, through your security review, and alongside your InfoSec and platform teams &mdash; not in a shadow project.</p>
+        </article>
+        <article class="gov-item reveal">
+          <h3>Evals and monitoring from day one</h3>
+          <p>Quality is measured against a real evaluation set before anything ships, and watched for drift after. &ldquo;It feels better&rdquo; never decides a release.</p>
+        </article>
       </div>
     </section>
 
     <!-- ================= EXPERIENCE ================= -->
-    <section class="section wrap" id="experience" aria-labelledby="exp-label">
-      <h2 class="section-label" id="exp-label">Experience</h2>
-
-      <p class="exp-intro">
-        Nearly 20 years building production systems, from telecom and banking
-        platforms to AI. Trilingual (English, French, German), based in Toronto.
-        Recent roles:
+    <section class="section wrap" id="experience" aria-labelledby="exp-title">
+      <p class="eyebrow reveal">Experience</p>
+      <h2 class="section-title reveal" id="exp-title">Nearly 20 years of production systems.</h2>
+      <p class="section-intro reveal">
+        From telecom and banking platforms to AI. Trilingual (English, French,
+        German), based in Toronto. Recent roles:
       </p>
 
-      <div class="exp-row">
-        <div class="exp-date">2025 – Now</div>
-        <div>
-          <h3 class="exp-head">
-            <span class="exp-role">Founder &amp; Principal</span>
-            <span class="exp-company mono"><a href="https://olochat.ca">Olochat AI Inc. · olochat.ca</a></span>
-          </h3>
-          <p class="exp-detail">
-            AI training for teams, and AI products of our own, each one I
-            architected and built end to end: Olotalk, a production RAG
-            assistant; Oloproof, statistical evaluation for AI releases, in
-            public alpha; and Oloform, workflow-app generation, in
-            development.
-          </p>
+      <div class="exp-list">
+        <div class="exp-row reveal">
+          <div class="exp-date">2025 – Now</div>
+          <div>
+            <h3 class="exp-head">
+              <span class="exp-role">Founder &amp; Principal</span>
+              <span class="exp-company mono"><a href="https://olochat.ca">Olochat AI Inc. · olochat.ca</a></span>
+            </h3>
+            <p class="exp-detail">AI training for teams through Oloskill, and AI products of our own, each one I architected and built end to end: Olotalk, a production RAG assistant; Oloproof, statistical evaluation for AI releases, in public alpha; Oloform, workflow-app generation, and Olosafe, AI-native storage, both in development.</p>
+          </div>
+        </div>
+        <div class="exp-row reveal">
+          <div class="exp-date">2009 – Now</div>
+          <div>
+            <h3 class="exp-head">
+              <span class="exp-role">Principal Developer &amp; AI Consultant</span>
+              <span class="exp-company mono">Independent practice · Toronto</span>
+            </h3>
+            <p class="exp-detail">Full-stack and AI/LLM delivery for fintech, media, and public-sector clients, end to end.</p>
+          </div>
+        </div>
+        <div class="exp-row reveal">
+          <div class="exp-date">2024 – 2025</div>
+          <div>
+            <h3 class="exp-head">
+              <span class="exp-role">Senior Full-Stack Developer</span>
+              <span class="exp-company mono">BMO · Cloud Center of Excellence</span>
+            </h3>
+            <p class="exp-detail">Built cloud-migration tooling on Next.js, Node.js, and AWS Lambda.</p>
+          </div>
+        </div>
+        <div class="exp-row reveal">
+          <div class="exp-date">2022 – 2024</div>
+          <div>
+            <h3 class="exp-head">
+              <span class="exp-role">Senior Full-Stack Developer</span>
+              <span class="exp-company mono">RBC · Enterprise Risk Management</span>
+            </h3>
+            <p class="exp-detail">Built an interactive risk-visualization tool with graph algorithms and LLM-assisted insights.</p>
+          </div>
+        </div>
+        <div class="exp-row reveal">
+          <div class="exp-date">2018 – 2020</div>
+          <div>
+            <h3 class="exp-head">
+              <span class="exp-role">Senior Full-Stack Developer</span>
+              <span class="exp-company mono">MobileLIVE</span>
+            </h3>
+            <p class="exp-detail">Led fido.ca&rsquo;s AngularJS to Angular 7 migration; built CIBC/Simplii money-transfer features.</p>
+          </div>
+        </div>
+        <div class="exp-row reveal">
+          <div class="exp-date">2018</div>
+          <div>
+            <h3 class="exp-head">
+              <span class="exp-role">Senior Frontend Developer</span>
+              <span class="exp-company mono">Bell Media</span>
+            </h3>
+            <p class="exp-detail">Built features for the Vidi video player used across 25 Bell brands.</p>
+          </div>
         </div>
       </div>
 
-      <div class="exp-row">
-        <div class="exp-date">2009 – Now</div>
-        <div>
-          <h3 class="exp-head">
-            <span class="exp-role">Principal Developer &amp; AI Consultant</span>
-            <span class="exp-company mono">Independent practice · Toronto</span>
-          </h3>
-          <p class="exp-detail">
-            Full-stack and AI/LLM delivery for fintech, media, and
-            public-sector clients, end to end.
-          </p>
-        </div>
+      <div class="exp-actions reveal">
+        <a class="btn btn-ghost" href="/resume.pdf">Download full resume (PDF)</a>
       </div>
-
-      <div class="exp-row">
-        <div class="exp-date">2024 – 2025</div>
-        <div>
-          <h3 class="exp-head">
-            <span class="exp-role">Senior Full-Stack Developer</span>
-            <span class="exp-company mono">BMO · Cloud Center of Excellence</span>
-          </h3>
-          <p class="exp-detail">
-            Built cloud-migration tooling on Next.js, Node.js, and AWS Lambda.
-          </p>
-        </div>
-      </div>
-
-      <div class="exp-row">
-        <div class="exp-date">2022 – 2024</div>
-        <div>
-          <h3 class="exp-head">
-            <span class="exp-role">Senior Full-Stack Developer</span>
-            <span class="exp-company mono">RBC · Enterprise Risk Management</span>
-          </h3>
-          <p class="exp-detail">
-            Built an interactive risk-visualization tool with graph algorithms
-            and LLM-assisted insights.
-          </p>
-        </div>
-      </div>
-
-      <div class="exp-row">
-        <div class="exp-date">2018 – 2020</div>
-        <div>
-          <h3 class="exp-head">
-            <span class="exp-role">Senior Full-Stack Developer</span>
-            <span class="exp-company mono">MobileLIVE</span>
-          </h3>
-          <p class="exp-detail">
-            Led fido.ca&rsquo;s AngularJS to Angular 7 migration; built
-            CIBC/Simplii money-transfer features.
-          </p>
-        </div>
-      </div>
-
-      <div class="exp-row">
-        <div class="exp-date">2018</div>
-        <div>
-          <h3 class="exp-head">
-            <span class="exp-role">Senior Frontend Developer</span>
-            <span class="exp-company mono">Bell Media</span>
-          </h3>
-          <p class="exp-detail">
-            Built features for the Vidi video player used across 25 Bell brands.
-          </p>
-        </div>
-      </div>
-
-      <!-- Full resume — served from public/resume.pdf -->
-      <a class="btn" href="/resume.pdf">Download full resume (PDF)</a>
     </section>
 
     <!-- ================= WRITING ================= -->
-    <section class="section wrap" id="writing" aria-labelledby="writing-label">
-      <h2 class="section-label" id="writing-label">Writing</h2>
-
-      <!-- Posts — live at /writing/<slug>; the section index is /writing -->
-      <a class="post" href="/writing/demo-to-production">
-        <span class="post-title">The gap between an AI demo and production</span>
-        <span class="post-date">2026 · 07</span>
-      </a>
-
-      <a class="post" href="/writing/rag-in-production">
-        <span class="post-title">RAG in production: what the demos don&rsquo;t tell you</span>
-        <span class="post-date">2026 · 02</span>
-      </a>
-
-      <p class="writing-note">
-        New posts land here first. No newsletter, no popups. Just a page that
-        updates.
+    <section class="section wrap" id="writing" aria-labelledby="writing-title">
+      <p class="eyebrow reveal">Writing</p>
+      <h2 class="section-title reveal" id="writing-title">Field notes from production.</h2>
+      <div class="posts">
+        <a class="post reveal" href="/writing/demo-to-production">
+          <span class="post-date">ESSAY · 2026 · 07</span>
+          <span class="post-title">The gap between an AI demo and production</span>
+        </a>
+        <a class="post reveal" href="/writing/rag-in-production">
+          <span class="post-date">ESSAY · 2026 · 02</span>
+          <span class="post-title">RAG in production: what the demos don&rsquo;t tell you</span>
+        </a>
+      </div>
+      <p class="writing-more mono reveal">
+        New posts land here first. No newsletter, no popups. <a href="/writing">All writing &rarr;</a>
       </p>
     </section>
+  </main>
 
-    <!-- ================= FOOTER / CONTACT ================= -->
-    <footer class="footer section wrap" id="contact" aria-labelledby="cta">
-      <h2 class="cta" id="cta">
-        Ready to put AI to work in your company?
-        <span class="accent">Tell me what you&rsquo;re building.</span>
-      </h2>
+  <!-- ================= CONTACT ================= -->
+  <footer class="contact" id="contact" aria-labelledby="cta">
+    <div class="wrap contact-inner">
+      <div>
+        <h2 class="cta" id="cta">Ready to put AI to work in your company?</h2>
+        <p class="cta-sub">Tell me what you&rsquo;re building.</p>
+      </div>
 
       <form id="contact-form" class="contact-form" action="https://api.web3forms.com/submit" method="POST">
         <!-- Web3Forms public access key (safe to commit; it ships in the page HTML by design) -->
@@ -1293,12 +747,10 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           <label for="cf-name">Name</label>
           <input id="cf-name" type="text" name="name" autocomplete="name" required />
         </div>
-
         <div class="field">
           <label for="cf-email">Email</label>
           <input id="cf-email" type="email" name="email" autocomplete="email" required />
         </div>
-
         <div class="field">
           <label for="cf-message">Message</label>
           <textarea id="cf-message" name="message" rows="5" placeholder="What do you want to build?" required></textarea>
@@ -1307,35 +759,29 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
         <!-- Honeypot (leave empty): hidden from people, filled by bots -->
         <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <button class="btn-submit" type="submit">Send message</button>
+        <button class="btn btn-primary" type="submit">Send message</button>
         <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
+    </div>
 
+    <div class="wrap">
       <div class="fine-print">
         <span>© 2026 Gustave Nganso · Olochat AI Inc. · I&rsquo;m on it.</span>
         <span class="links">
-          <!-- Profile links -->
           <a href="https://github.com/etobicoke" rel="me">GitHub</a>
           <a href="https://www.linkedin.com/in/gnganso/" rel="me">LinkedIn</a>
-          <a href="https://olochat.ca">olochat.ca</a>
         </span>
       </div>
-    </footer>
+    </div>
+  </footer>
 
-  </main>
-
-  <!--
-    Progressive enhancement: submit the contact form via fetch and show an
-    inline result, so the visitor stays on the page. If JS is off, the plain
-    <form> POST above still works (Web3Forms shows its own success page).
-  -->
+  <!-- Contact form: submit via fetch with an inline result; plain POST still works without JS -->
   <script is:inline>
     (function () {
       var form = document.getElementById('contact-form');
       if (!form) return;
       var statusEl = document.getElementById('form-status');
       var btn = form.querySelector('button[type="submit"]');
-
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var label = btn.textContent;
@@ -1343,7 +789,6 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
         btn.textContent = 'Sending…';
         statusEl.textContent = '';
         statusEl.className = 'form-status';
-
         fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -1372,26 +817,15 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
     })();
   </script>
 
-  <!-- Scroll-reveal motion layer (no dependencies) -->
+  <!-- Scroll reveals (no dependencies; reduced motion and no-IO show everything) -->
   <script is:inline>
     (function () {
-      var SEL = [
-        '.hero > *',
-        '#services .section-label', '#services .services-intro', '.service', '.engagement',
-        '#governance .section-label', '.gov-intro', '.gov-item',
-        '#work .section-label', '.work-item',
-        '#experience .section-label', '.exp-intro', '.exp-row', '#experience .btn',
-        '#writing .section-label', '.post', '.writing-note',
-        '#contact .cta', '.contact-form', '#contact .fine-print'
-      ].join(',');
-      var els = Array.prototype.slice.call(document.querySelectorAll(SEL));
+      var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
       if (reduce || !('IntersectionObserver' in window)) {
         els.forEach(function (el) { el.classList.add('is-visible'); });
         return;
       }
-
       var io = new IntersectionObserver(function (entries, obs) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
@@ -1399,11 +833,10 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
             obs.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
-
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
       els.forEach(function (el) { io.observe(el); });
     })();
   </script>
-<OlotalkWidget />
+  <OlotalkWidget />
 </body>
 </html>

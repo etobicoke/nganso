@@ -1,0 +1,30 @@
+---
+// Shared <head> contents for the homepage and the readiness check:
+// Google Analytics (G-1KVEFPH9TZ), the JS marker class, and fonts.
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<!-- Google Analytics (gtag) — inlined verbatim so Astro leaves it untouched -->
+<script async is:inline src="https://www.googletagmanager.com/gtag/js?id=G-1KVEFPH9TZ"></script>
+<script is:inline>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1KVEFPH9TZ');
+</script>
+
+<!-- Marker class so reveal styles apply only when JS is on -->
+<script is:inline>document.documentElement.classList.add('js');</script>
+
+<title>{title}</title>
+<meta name="description" content={description} />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
