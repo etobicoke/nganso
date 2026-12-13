@@ -10,8 +10,13 @@ interface Props {
   canonical?: string;
   /** Link-preview image under public/, e.g. "/og/work.png" (1200x630). */
   image?: string;
+  /** Page language, for og:locale. */
+  lang?: "en" | "fr" | "de";
+  /** The same page in every language, for hreflang links. */
+  alternates?: { lang: string; path: string }[];
 }
-const { title, description, path = Astro.url.pathname, canonical, image = "/og/home.png" } = Astro.props;
+const { title, description, path = Astro.url.pathname, canonical, image = "/og/home.png", lang = "en", alternates = [] } = Astro.props;
+const LOCALES: Record<string, string> = { en: "en_CA", fr: "fr_FR", de: "de_DE" };
 const site = Astro.site ?? new URL("https://www.nganso.com");
 const shareUrl = new URL(path, site).href;
 const canonicalUrl = new URL(canonical ?? path, site).href;
@@ -37,9 +42,13 @@ const imageUrl = new URL(image, site).href;
 <!-- Keep images out of image search (see public/robots.txt) -->
 <meta name="robots" content="noimageindex" />
 <link rel="canonical" href={canonicalUrl} />
+{alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.path, site).href} />)}
+{alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].path, site).href} />}
 
 <!-- Link previews (LinkedIn, Slack, iMessage…) -->
 <meta property="og:type" content="website" />
+<meta property="og:locale" content={LOCALES[lang]} />
+{alternates.filter((a) => a.lang !== lang).map((a) => <meta property="og:locale:alternate" content={LOCALES[a.lang]} />)}
 <meta property="og:site_name" content="Gustave Nganso" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

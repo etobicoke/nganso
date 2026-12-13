@@ -1,0 +1,14 @@
+---
+// Shareable project links in French and German: /fr/work/olotalk, …
+import Home from "../../../components/Home.astro";
+import { HOME, type Lang } from "../../../i18n/home";
+
+export function getStaticPaths() {
+  return (["fr", "de"] as Lang[]).flatMap((lang) =>
+    Object.keys(HOME[lang].projectMeta).map((project) => ({ params: { lang, project } })),
+  );
+}
+const { lang, project } = Astro.params as { lang: Lang; project: string };
+const [name, description] = HOME[lang].projectMeta[project];
+---
+<Home lang={lang} section="work" project={project} title={`${name} · Gustave Nganso`} description={description} />

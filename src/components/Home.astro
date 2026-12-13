@@ -15,7 +15,11 @@ import "../styles/site.css";
 import SiteHead from "../components/SiteHead.astro";
 import OlotalkWidget from "../components/OlotalkWidget.astro";
 
+import { HOME, LANGS, LANG_NAMES, prefix, type Lang } from "../i18n/home";
+
 interface Props {
+  /** Page language; English is served at the root, others under /fr, /de. */
+  lang?: Lang;
   /** Section id to open at, e.g. "work". Omit for the homepage. */
   section?: string;
   /** Project card id to open at, e.g. "olotalk" (served at /work/olotalk). */
@@ -23,22 +27,63 @@ interface Props {
   title?: string;
   description?: string;
 }
-const {
-  section,
-  project,
-  title = "Gustave Nganso · AI in your company. I'm on it.",
-  description = "Gustave Nganso — Toronto-based AI consultant and founder of Olochat AI Inc. Nearly 20 years shipping production systems; I help enterprises put AI to work — RAG, LLM assistants, and automation that actually runs.",
-} = Astro.props;
+const { lang = "en", section, project } = Astro.props;
+const t = HOME[lang];
+const p = prefix(lang);
+const title = Astro.props.title ?? t.meta.title;
+const description = Astro.props.description ?? t.meta.description;
+const d = t.work.diagram;
+const ogImage = "/og/" + (lang === "en" ? "" : lang + "/") + (project ?? section ?? "home") + ".png";
+const formSubject = "New message from nganso.com" + (lang === "en" ? "" : " (" + lang.toUpperCase() + ")");
+
+// The same spot in another language, for the switcher and hreflang links.
+const rest = project ? `/work/${project}` : section ? `/${section}` : "/";
+const altPath = (l: Lang) => (rest === "/" ? `${prefix(l)}/` : `${prefix(l)}${rest}`);
+
+// Decode the few entities used in plain-text attributes.
+const unescape = (s: string) => s.replace(/&nbsp;/g, "\u00a0").replace(/&rsquo;/g, "’").replace(/&amp;/g, "&");
+
+const LINK_ICON = '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg>';
+
+const PROJECT_ORDER = ["olotalk", "oloproof", "oloform", "oloskill", "olosafe", "risk-explorer", "cloud-migration-diff"];
+const PROJECT_NAMES: Record<string, string> = {
+  olotalk: "Olotalk", oloproof: "Oloproof", oloform: "Oloform", oloskill: "Oloskill", olosafe: "Olosafe",
+  "risk-explorer": "Risk Explorer", "cloud-migration-diff": "Cloud Migration Diff",
+};
+// Logos: product logos carry the name in a visually-hidden span (site-notes §4).
+const PROJECT_HEADS: Record<string, string> = {
+  olotalk: '<h3><span class="visually-hidden">Olotalk</span><img class="wordmark is-olotalk" src="/assets/images/logos/olotalk-logo.svg" alt="" width="155" height="35" loading="lazy" decoding="async" /></h3>',
+  oloproof: '<h3><span class="visually-hidden">Oloproof</span><span class="lockup"><img class="lockup-icon is-oloproof" src="/assets/images/logos/oloproof-icon.svg" alt="" width="499" height="300" loading="lazy" decoding="async" /><img class="wordmark is-oloproof" src="/assets/images/logos/oloproof-logo.svg" alt="" width="135" height="32" loading="lazy" decoding="async" /></span></h3>',
+  oloform: '<h3><span class="visually-hidden">Oloform</span><img class="wordmark" src="/assets/images/logos/oloform-logo.svg" alt="" width="171" height="30" loading="lazy" decoding="async" /></h3>',
+  oloskill: '<h3 aria-label="Oloskill"><span class="lockup" aria-hidden="true"><svg class="lockup-icon" viewBox="0 0 100 100" width="34" height="34"><rect width="100" height="100" rx="22" fill="#3a1f3d"/><rect x="23.5" y="22" width="4" height="56" fill="#c9b8e8"/><rect x="35.5" y="22" width="11" height="56" fill="#c9b8e8"/><rect x="54.5" y="22" width="22" height="56" fill="#ff7a59"/></svg><span class="oloskill-mark"><span class="olo"><span style="font-weight:100">o</span><span style="font-weight:200">l</span><span style="font-weight:300">o</span></span><span style="font-weight:400">s</span><span style="font-weight:500">k</span><span style="font-weight:700">i</span><span style="font-weight:800">l</span><span style="font-weight:900">l</span></span></span></h3>',
+  olosafe: '<h3><span class="visually-hidden">Olosafe</span><img class="wordmark is-olosafe" src="/assets/images/logos/olosafe-logo.svg" alt="" width="164" height="40" loading="lazy" decoding="async" /></h3>',
+  "risk-explorer": "<h3>Risk Explorer</h3>",
+  "cloud-migration-diff": "<h3>Cloud Migration Diff</h3>",
+};
+
+const A = t.promo.areas;
+const sample: [string, string, number, boolean][] = [
+  [A[0], t.promo.ready, 100, false], [A[1], t.promo.gap, 25, true], [A[2], t.promo.needsWork, 75, false],
+  [A[3], t.promo.needsWork, 50, false], [A[4], t.promo.gap, 25, true],
+];
+
+// Strings the inline scripts need.
+const i18nScript = {
+  share: t.share.label, copied: t.share.copied, form: t.form,
+  titles: Object.fromEntries(Object.entries(t.sections).map(([k, v]) => [`${p}/${k}`, v[0]]).concat([[`${p}/writing`, t.writing.eyebrow]])),
+};
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <SiteHead
     title={title}
     description={description}
-    path={project ? `/work/${project}` : section ? `/${section}` : "/"}
-    canonical="/"
-    image={`/og/${project ?? section ?? "home"}.png`}
+    lang={lang}
+    path={altPath(lang)}
+    canonical={`${p}/`}
+    alternates={LANGS.map((l) => ({ lang: l, path: altPath(l) }))}
+    image={ogImage}
   />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@100..900&display=swap" rel="stylesheet" />
   <style is:global>
@@ -64,6 +109,11 @@ const {
     .share-link.is-done { color: var(--accent); border-color: var(--accent); }
     .share-link.is-light { margin-top: 28px; color: #dfe5ff; border-color: #6f86f7; }
     .share-link.is-light:hover, .share-link.is-light.is-done { color: #fff; border-color: #fff; }
+    .lang-switch { display: inline-flex; gap: 2px; border: 1px solid var(--hairline); border-radius: 999px; padding: 2px; }
+    .lang-switch .lang { font-family: var(--mono); font-size: 12px; padding: 4px 8px; border-radius: 999px; color: var(--gray); text-decoration: none; }
+    .lang-switch a.lang:hover { color: var(--accent); }
+    .lang-switch .lang.is-current { background: var(--ink); color: #fff; }
+    .lang-switch a.lang::after { display: none; }
     .share-menu {
       position: absolute; z-index: 200; min-width: 220px;
       background: #fff; border: 1px solid var(--hairline); border-radius: 14px;
@@ -232,7 +282,8 @@ const {
       gap: 48px;
       align-items: center;
     }
-    .card-featured .case-links { margin-top: 0; }
+    .card-featured .case-links { margin-top: 0; padding-top: 24px; }
+    .card:not(.card-featured) > .card-body { display: contents; }
     .wordmark { display: inline-block; width: auto; height: 1em; vertical-align: -0.1em; }
     .wordmark.is-olotalk { height: 1.15em; }
     .wordmark.is-oloproof { vertical-align: -0.3em; }
@@ -358,18 +409,25 @@ const {
     @media (prefers-reduced-motion: reduce) { .dot::after { display: none; } }
   </style>
 </head>
-<body data-section={project ?? section}>
+<body data-section={project ?? section} data-prefix={p} data-i18n={JSON.stringify(i18nScript)}>
 
   <header class="nav">
     <div class="wrap nav-inner">
       <a class="nav-name" href="#top">Gustave Nganso</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="nav-hide" href="#services">Services</a>
-        <a class="nav-hide" href="#work">Work</a>
-        <a class="nav-hide" href="#experience">Experience</a>
-        <a class="nav-hide" href="#writing">Writing</a>
-        <a class="nav-hide" href="/readiness">Readiness check</a>
-        <a class="nav-cta" href="#contact">Get in touch</a>
+      <nav class="nav-links" aria-label={t.nav.primary}>
+        <a class="nav-hide" href="#services">{t.nav.services}</a>
+        <a class="nav-hide" href="#work">{t.nav.work}</a>
+        <a class="nav-hide" href="#experience">{t.nav.experience}</a>
+        <a class="nav-hide" href="#writing">{t.nav.writing}</a>
+        <a class="nav-hide" href={p + "/readiness"}>{t.nav.readiness}</a>
+        <span class="lang-switch" role="group" aria-label={t.nav.language}>
+          {LANGS.map((l) => (
+            l === lang
+              ? <span class="lang is-current" aria-current="true" title={LANG_NAMES[l]}>{l.toUpperCase()}</span>
+              : <a class="lang" href={altPath(l)} hreflang={l} lang={l} title={LANG_NAMES[l]}>{l.toUpperCase()}</a>
+          ))}
+        </span>
+        <a class="nav-cta" href="#contact">{t.nav.cta}</a>
       </nav>
     </div>
   </header>
@@ -377,35 +435,31 @@ const {
   <main id="top">
 
     <!-- ================= HERO ================= -->
-    <section class="hero wrap" aria-label="Introduction">
+    <section class="hero wrap" aria-label={t.hero.aria}>
       <p class="kicker mono reveal">
         <span class="dot" aria-hidden="true"></span>
-        Toronto, Canada · Founder, Olochat AI Inc. · taking on new clients
+        {t.hero.kicker}
       </p>
       <h1 class="headline reveal">
-        AI in your company.
-        <span class="line2 accent">I'm on it.</span>
+        {t.hero.h1a}
+        <span class="line2 accent">{t.hero.h1b}</span>
       </h1>
-      <p class="lede reveal">
-        A lot of companies are stuck at <strong>&ldquo;we should be using
-        AI.&rdquo;</strong> Getting to something real, running in
-        production, is the hard part. That&rsquo;s what I do.
-      </p>
+      <p class="lede reveal" set:html={t.hero.lede}></p>
       <div class="hero-actions reveal">
-        <a class="btn btn-primary" href="/readiness">Check your AI readiness &rarr;</a>
-        <a class="btn btn-ghost" href="#contact">Tell me what you&rsquo;re building</a>
+        <a class="btn btn-primary" href={p + "/readiness"} set:html={t.hero.btnReadiness}></a>
+        <a class="btn btn-ghost" href="#contact" set:html={t.hero.btnContact}></a>
       </div>
       <p class="hero-meta mono reveal">
-        <span>See who you&rsquo;d be working with:</span>
+        <span set:html={t.hero.metaLabel}></span>
         <a href="https://www.linkedin.com/in/gnganso/" rel="me">LinkedIn &rarr;</a>
         <a href="https://github.com/etobicoke" rel="me">GitHub &rarr;</a>
       </p>
     </section>
 
     <!-- Trust strip: names, not logos (site-notes §3) -->
-    <div class="trust" aria-label="Clients I have shipped production work for">
+    <div class="trust" aria-label={t.trust.aria}>
       <div class="wrap trust-inner">
-        <p class="trust-label mono">Trusted with production systems at</p>
+        <p class="trust-label mono">{t.trust.label}</p>
         <ul class="trust-names">
           <li>RBC</li>
           <li>BMO</li>
@@ -419,24 +473,17 @@ const {
     <section class="section wrap" aria-labelledby="promo-title">
       <div class="promo reveal">
         <div>
-          <p class="eyebrow">Free · about 5 minutes · nothing to sign up for</p>
-          <h2 id="promo-title">Is your company ready for AI in production?</h2>
-          <p class="promo-text">
-            The questions I ask in a first meeting, about your use case, data,
-            governance, team and measurement. You get a score, the three things
-            to fix first and a suggested first step. Come back and see what
-            changed.
-          </p>
-          <a class="btn btn-light" href="/readiness">Start the check &rarr;</a>
+          <p class="eyebrow">{t.promo.eyebrow}</p>
+          <h2 id="promo-title" set:html={t.promo.title}></h2>
+          <p class="promo-text">{t.promo.text}</p>
+          <a class="btn btn-light" href={p + "/readiness"} set:html={t.promo.btn}></a>
         </div>
-        <div class="sample" aria-label="Sample result, illustrative only">
-          <p class="sample-label mono">SAMPLE RESULT · illustrative</p>
-          <div class="bar-row"><div class="bar-head"><span>Use case</span><span class="mono">Ready</span></div><div class="bar"><span style="width: 100%"></span></div></div>
-          <div class="bar-row"><div class="bar-head"><span>Data</span><span class="mono">Gap</span></div><div class="bar"><span class="is-low" style="width: 25%"></span></div></div>
-          <div class="bar-row"><div class="bar-head"><span>Governance</span><span class="mono">Needs work</span></div><div class="bar"><span style="width: 75%"></span></div></div>
-          <div class="bar-row"><div class="bar-head"><span>Team</span><span class="mono">Needs work</span></div><div class="bar"><span style="width: 50%"></span></div></div>
-          <div class="bar-row"><div class="bar-head"><span>Measurement</span><span class="mono">Gap</span></div><div class="bar"><span class="is-low" style="width: 25%"></span></div></div>
-          <p class="sample-note">Verdict: <strong>start with a pilot</strong>. Fix first: settle who can see what, and map where the content lives.</p>
+        <div class="sample" aria-label={t.promo.sampleAria}>
+          <p class="sample-label mono">{t.promo.sampleLabel}</p>
+          {sample.map(([area, label, width, low]) => (
+            <div class="bar-row"><div class="bar-head"><span>{area}</span><span class="mono">{label}</span></div><div class="bar"><span class={low ? "is-low" : undefined} style={"width: " + width + "%"}></span></div></div>
+          ))}
+          <p class="sample-note" set:html={t.promo.note}></p>
         </div>
       </div>
     </section>
@@ -444,386 +491,158 @@ const {
     <!-- ================= SERVICES ================= -->
     <section class="section wrap" id="services" aria-labelledby="services-title">
       <div class="eyebrow-row reveal">
-        <p class="eyebrow">How I work with companies</p>
-        <button class="share-link" type="button" data-share="/services" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+        <p class="eyebrow">{t.services.eyebrow}</p>
+        <button class="share-link" type="button" data-share={p + "/services"} aria-label={t.share.section}><Fragment set:html={LINK_ICON} /><span>{t.share.label}</span></button>
       </div>
-      <h2 class="section-title reveal" id="services-title">Embedded in your team. AI running in production, not a deck about it.</h2>
-      <p class="section-intro reveal">
-        I work <strong>embedded in your team</strong> &mdash; in your codebase,
-        your standups, your stack. I handle the <strong>strategy up
-        front</strong>, the build in the middle, and a clean <strong>handover at
-        the end</strong>.
-      </p>
+      <h2 class="section-title reveal" id="services-title">{t.services.title}</h2>
+      <p class="section-intro reveal" set:html={t.services.intro}></p>
 
       <div class="cols3">
-        <article class="service reveal">
-          <p class="service-num mono">01 · Assess</p>
-          <h3>AI opportunity audit</h3>
-          <p>
-            I go through your business and find the few places AI is worth the
-            trouble. You get a ranked shortlist, and an honest &ldquo;skip
-            it&rdquo; on everything else.
-          </p>
-        </article>
-        <article class="service reveal">
-          <p class="service-num mono">02 · Build</p>
-          <h3>Integration &amp; custom builds</h3>
-          <p>
-            RAG assistants, document and email automation, AI features inside
-            your product. I build them to run in your stack and keep running
-            after I leave.
-          </p>
-        </article>
-        <article class="service reveal">
-          <p class="service-num mono">03 · Enable</p>
-          <h3>Team training &amp; handover</h3>
-          <p>
-            I don&rsquo;t want to be a dependency. I document what I build, walk
-            your team through it, and hand over something they can run and
-            change on their own &mdash; with structured AI training through
-            <a class="inline-link" href="https://oloskill.com">Oloskill</a> when
-            a whole team needs to come up to speed.
-          </p>
-        </article>
+        {t.services.items.map(([num, h, body]) => (
+          <article class="service reveal">
+            <p class="service-num mono">{num}</p>
+            <h3 set:html={h}></h3>
+            <p set:html={body}></p>
+          </article>
+        ))}
       </div>
 
       <div class="engagements">
-        <div class="engagement reveal">
-          <h3>Work with me</h3>
-          <p>
-            I do the work myself, start to finish. Best fit for a focused build
-            or a company&rsquo;s first AI project.
-          </p>
-        </div>
-        <div class="engagement reveal">
-          <h3>Work with my team</h3>
-          <p>
-            For bigger jobs, I bring in my team at <strong>Olochat AI
-            Inc.</strong> &mdash; vetted <strong>senior developers</strong> who
-            work the same embedded way. You get extra capacity fast, and I stay
-            accountable for what ships.
-          </p>
-        </div>
+        {t.services.engagements.map(([h, body]) => (
+          <div class="engagement reveal">
+            <h3>{h}</h3>
+            <p set:html={body}></p>
+          </div>
+        ))}
       </div>
     </section>
 
     <!-- ================= SELECTED WORK ================= -->
     <section class="section wrap" id="work" aria-labelledby="work-title">
       <div class="eyebrow-row reveal">
-        <p class="eyebrow">Selected work</p>
-        <button class="share-link" type="button" data-share="/work" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+        <p class="eyebrow">{t.work.eyebrow}</p>
+        <button class="share-link" type="button" data-share={p + "/work"} aria-label={t.share.section}><Fragment set:html={LINK_ICON} /><span>{t.share.label}</span></button>
       </div>
-      <h2 class="section-title reveal" id="work-title">Things I built that run.</h2>
+      <h2 class="section-title reveal" id="work-title">{t.work.title}</h2>
 
       <div class="work-grid">
-        <!-- Olotalk: featured, with the architecture diagram -->
-        <article id="olotalk" class="card card-featured reveal">
-          <div>
-            <div class="card-top">
-              <p class="card-meta mono">2025–Now · Olochat AI · RAG platform</p>
-              <button class="share-link is-small" type="button" data-share="/work/olotalk" data-title="Olotalk" aria-label="Share a link to Olotalk"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+        {PROJECT_ORDER.map((id) => (
+          <article id={id} class={id === "olotalk" ? "card card-featured reveal" : "card reveal"}>
+            <div class="card-body">
+              <div class="card-top">
+                <p class="card-meta mono">{t.work.projects[id].meta}</p>
+                <button class="share-link is-small" type="button" data-share={p + "/work/" + id} data-title={PROJECT_NAMES[id]} aria-label={t.share.to + " " + PROJECT_NAMES[id]}><Fragment set:html={LINK_ICON} /><span>{t.share.label}</span></button>
+              </div>
+              <Fragment set:html={PROJECT_HEADS[id]} />
+              <ul class="tags">{t.work.projects[id].tags.map((tag) => <li>{tag}</li>)}</ul>
+              <p class="card-text" set:html={t.work.projects[id].text}></p>
+              {t.work.projects[id].links && (
+                <div class="case-links">
+                  {t.work.projects[id].links.map(([href, label]) => <a class="case-link" href={href}>{label}</a>)}
+                </div>
+              )}
             </div>
-            <h3>
-              <span class="visually-hidden">Olotalk</span><img class="wordmark is-olotalk" src="/assets/images/logos/olotalk-logo.svg" alt="" width="155" height="35" loading="lazy" decoding="async" />
-            </h3>
-            <ul class="tags">
-              <li>RAG</li><li>Hybrid search</li><li>Qdrant</li><li>Open-weight LLMs</li><li>TypeScript</li><li>Rust</li>
-            </ul>
-            <p class="card-text">
-              <strong>Shipped a production AI assistant that answers only from
-              a company&rsquo;s own content</strong> &mdash; the flagship
-              product of my company, Olochat AI Inc. A business adds it to its
-              website; it answers visitors from that site&rsquo;s pages, says
-              so when the pages don&rsquo;t cover a question, and points to the
-              next step. Page-structure-aware chunking and hybrid semantic +
-              keyword retrieval over Qdrant, PostgreSQL, Redis, and ClickHouse,
-              in English, French, and German, with blue/green deploys.
-            </p>
-            <div class="case-links" style="padding-top: 24px;">
-              <a class="case-link" href="https://olotalk.com">Visit olotalk.com</a>
-              <a class="case-link" href="https://wordpress.org/plugins/olotalk-grounded-ai-assistant/">WordPress plugin</a>
-            </div>
-          </div>
-
-          <!-- Olotalk architecture diagram: inline SVG with literal token hex -->
-          <figure class="diagram">
-            <svg viewBox="0 0 360 422" role="img" aria-label="Olotalk RAG pipeline. Ingest: the company's own website is chunked by page structure and embedded into Qdrant. Serve: a visitor question runs a hybrid semantic and keyword search, and an open-weight LLM writes a grounded reply. Deployed blue/green.">
-              <defs>
-                <marker id="olo-ah" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="6.2" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#aab0b8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
-              </defs>
-              <text x="30" y="16" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10" fill="#4a525c" letter-spacing="0.08em">INGEST · once per site</text>
-              <rect x="30" y="26" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
-              <text x="180" y="48" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Company&#39;s own website</text>
-              <text x="180" y="64" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">the content it will answer from</text>
-              <line x1="180" y1="74" x2="180" y2="94" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
-              <rect x="30" y="96" width="300" height="48" rx="8" fill="#ffffff" stroke="#2547f4" stroke-width="1.6"/>
-              <text x="180" y="118" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#2547f4">Chunk + embed &#8594; Qdrant</text>
-              <text x="180" y="134" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">chunks follow the page&#39;s own structure</text>
-              <line x1="30" y1="162" x2="330" y2="162" stroke="#e6e8eb" stroke-width="1"/>
-              <text x="30" y="180" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10" fill="#4a525c" letter-spacing="0.08em">SERVE · live chat, every visitor</text>
-              <rect x="30" y="190" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
-              <text x="180" y="212" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Visitor question</text>
-              <text x="180" y="228" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">in the site&#39;s live chat widget</text>
-              <line x1="180" y1="238" x2="180" y2="258" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
-              <rect x="30" y="260" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
-              <text x="180" y="282" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418">Hybrid retrieval &#8594; LLM</text>
-              <text x="180" y="298" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">semantic + keyword search, then answer</text>
-              <line x1="180" y1="308" x2="180" y2="328" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
-              <rect x="30" y="330" width="300" height="48" rx="8" fill="#ffffff" stroke="#2547f4" stroke-width="1.6"/>
-              <text x="180" y="352" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#2547f4">Grounded reply</text>
-              <text x="180" y="368" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c">answers only from the company&#39;s content</text>
-              <text x="180" y="402" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c" letter-spacing="0.02em">English · French · German · blue/green deploys</text>
-            </svg>
-            <figcaption>Olotalk&rsquo;s RAG pipeline: a company&rsquo;s own content, chunked by page structure into Qdrant, then answered live by an open-weight model &mdash; grounded in their content, not the open web.</figcaption>
-          </figure>
-        </article>
-
-        <article id="oloproof" class="card reveal">
-          <div class="card-top">
-            <p class="card-meta mono">2026–Now · Olochat AI · AI evaluation</p>
-            <button class="share-link is-small" type="button" data-share="/work/oloproof" data-title="Oloproof" aria-label="Share a link to Oloproof"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
-          </div>
-          <h3><span class="visually-hidden">Oloproof</span><span class="lockup"><img class="lockup-icon is-oloproof" src="/assets/images/logos/oloproof-icon.svg" alt="" width="499" height="300" loading="lazy" decoding="async" /><img class="wordmark is-oloproof" src="/assets/images/logos/oloproof-logo.svg" alt="" width="135" height="32" loading="lazy" decoding="async" /></span></h3>
-          <ul class="tags"><li>LLM evals</li><li>LLM-as-judge</li><li>Statistics</li><li>Python</li></ul>
-          <p class="card-text">
-            <strong>A release gate that says whether a change to an AI system
-            actually made it better.</strong> Each release gets a pass, a fail,
-            or &ldquo;not enough evidence yet&rdquo; &mdash; decided on
-            confidence intervals, not averages. AI judges are checked against
-            human labels before they gate anything. In public alpha: a CLI on
-            PyPI and a hosted workbench.
-          </p>
-          <div class="case-links">
-            <a class="case-link" href="https://oloproof.com">Visit oloproof.com</a>
-            <a class="case-link" href="https://pypi.org/project/oloproof/">oloproof on PyPI</a>
-          </div>
-        </article>
-
-        <article id="oloform" class="card reveal">
-          <div class="card-top">
-            <p class="card-meta mono">2026 · Olochat AI · In development</p>
-            <button class="share-link is-small" type="button" data-share="/work/oloform" data-title="Oloform" aria-label="Share a link to Oloform"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
-          </div>
-          <h3><span class="visually-hidden">Oloform</span><img class="wordmark" src="/assets/images/logos/oloform-logo.svg" alt="" width="171" height="30" loading="lazy" decoding="async" /></h3>
-          <ul class="tags"><li>Rust</li><li>Code generation</li><li>Sandboxing</li><li>Open-weight LLMs</li></ul>
-          <p class="card-text">
-            <strong>Turns a plain-language description of a business workflow
-            into a tested app the customer owns.</strong> An LLM drafts the
-            spec; a deterministic Rust compiler generates the app,
-            byte-identical on every run. Model output is treated as untrusted,
-            and nothing ships until a person approves that exact build.
-          </p>
-          <div class="case-links">
-            <a class="case-link" href="https://oloform.com">Join the waitlist at oloform.com</a>
-          </div>
-        </article>
-
-        <article id="oloskill" class="card reveal">
-          <div class="card-top">
-            <p class="card-meta mono">Olochat AI · AI training</p>
-            <button class="share-link is-small" type="button" data-share="/work/oloskill" data-title="Oloskill" aria-label="Share a link to Oloskill"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
-          </div>
-          <h3 aria-label="Oloskill"><span class="lockup" aria-hidden="true"><svg class="lockup-icon" viewBox="0 0 100 100" width="34" height="34"><rect width="100" height="100" rx="22" fill="#3a1f3d"/><rect x="23.5" y="22" width="4" height="56" fill="#c9b8e8"/><rect x="35.5" y="22" width="11" height="56" fill="#c9b8e8"/><rect x="54.5" y="22" width="22" height="56" fill="#ff7a59"/></svg><span class="oloskill-mark"><span class="olo"><span style="font-weight:100">o</span><span style="font-weight:200">l</span><span style="font-weight:300">o</span></span><span style="font-weight:400">s</span><span style="font-weight:500">k</span><span style="font-weight:700">i</span><span style="font-weight:800">l</span><span style="font-weight:900">l</span></span></span></h3>
-          <ul class="tags"><li>Training</li><li>Coding with AI</li><li>AI compliance</li><li>EN / FR</li></ul>
-          <p class="card-text">
-            <strong>AI training for teams, so they can run what gets
-            built.</strong> Structured courses on coding with AI and AI
-            compliance, in English and French &mdash; the enablement side of
-            every engagement.
-          </p>
-          <div class="case-links">
-            <a class="case-link" href="https://oloskill.com">Visit oloskill.com</a>
-          </div>
-        </article>
-
-        <article id="olosafe" class="card reveal">
-          <div class="card-top">
-            <p class="card-meta mono">2026 · Olochat AI · In development</p>
-            <button class="share-link is-small" type="button" data-share="/work/olosafe" data-title="Olosafe" aria-label="Share a link to Olosafe"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
-          </div>
-          <h3><span class="visually-hidden">Olosafe</span><img class="wordmark is-olosafe" src="/assets/images/logos/olosafe-logo.svg" alt="" width="164" height="40" loading="lazy" decoding="async" /></h3>
-          <ul class="tags"><li>Storage</li><li>AI agents</li><li>Connectors</li><li>Encryption</li></ul>
-          <p class="card-text">
-            <strong>Your data. One home.</strong> AI-native storage that brings
-            files, email and photos from many accounts into one place. Agents
-            investigate and propose what to keep, move or reclaim, and nothing
-            is removed without explicit approval.
-          </p>
-          <div class="case-links">
-            <a class="case-link" href="https://olosafe.tech">Visit olosafe.tech</a>
-          </div>
-        </article>
-
-        <article id="risk-explorer" class="card reveal">
-          <div class="card-top">
-            <p class="card-meta mono">2022–24 · RBC · Data viz + LLM</p>
-            <button class="share-link is-small" type="button" data-share="/work/risk-explorer" data-title="Risk Explorer" aria-label="Share a link to Risk Explorer"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
-          </div>
-          <h3>Risk Explorer</h3>
-          <ul class="tags"><li>React</li><li>Python / Django</li><li>Graph algorithms</li><li>LLM tooling</li></ul>
-          <p class="card-text">
-            <strong>Let risk analysts trace relationships across their
-            data.</strong> An interactive tool of draggable, interconnected
-            charts wired together with Dijkstra and topological sorting, plus
-            exploratory LLM tooling for data insights.
-          </p>
-        </article>
-
-        <article id="cloud-migration-diff" class="card reveal">
-          <div class="card-top">
-            <p class="card-meta mono">2024–25 · BMO · Cloud tooling</p>
-            <button class="share-link is-small" type="button" data-share="/work/cloud-migration-diff" data-title="Cloud Migration Diff" aria-label="Share a link to Cloud Migration Diff"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
-          </div>
-          <h3>Cloud Migration Diff</h3>
-          <ul class="tags"><li>Next.js</li><li>AWS Lambda</li><li>IAM / STS</li><li>DynamoDB</li></ul>
-          <p class="card-text">
-            <strong>Made cloud-migration config reviews readable.</strong> A
-            Next.js and Lambda tool that parses and color-codes the differences
-            between on-prem and cloud JSON configs, with secure access
-            boundaries via AWS IAM roles, policies, and STS.
-          </p>
-        </article>
+            {id === "olotalk" && (
+                <figure class="diagram">
+                  <svg viewBox="0 0 360 422" role="img" aria-label={d.aria}>
+                    <defs>
+                      <marker id="olo-ah" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="6.2" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#aab0b8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
+                    </defs>
+                    <text x="30" y="16" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10" fill="#4a525c" letter-spacing="0.08em" set:html={d.ingest}></text>
+                    <rect x="30" y="26" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
+                    <text x="180" y="48" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418" set:html={d.site}></text>
+                    <text x="180" y="64" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c" set:html={d.siteSub}></text>
+                    <line x1="180" y1="74" x2="180" y2="94" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
+                    <rect x="30" y="96" width="300" height="48" rx="8" fill="#ffffff" stroke="#2547f4" stroke-width="1.6"/>
+                    <text x="180" y="118" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#2547f4" set:html={d.chunk}></text>
+                    <text x="180" y="134" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c" set:html={d.chunkSub}></text>
+                    <line x1="30" y1="162" x2="330" y2="162" stroke="#e6e8eb" stroke-width="1"/>
+                    <text x="30" y="180" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10" fill="#4a525c" letter-spacing="0.08em" set:html={d.serve}></text>
+                    <rect x="30" y="190" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
+                    <text x="180" y="212" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418" set:html={d.question}></text>
+                    <text x="180" y="228" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c" set:html={d.questionSub}></text>
+                    <line x1="180" y1="238" x2="180" y2="258" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
+                    <rect x="30" y="260" width="300" height="48" rx="8" fill="#ffffff" stroke="#e6e8eb" stroke-width="1"/>
+                    <text x="180" y="282" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#101418" set:html={d.retrieval}></text>
+                    <text x="180" y="298" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c" set:html={d.retrievalSub}></text>
+                    <line x1="180" y1="308" x2="180" y2="328" stroke="#aab0b8" stroke-width="1.4" marker-end="url(#olo-ah)"/>
+                    <rect x="30" y="330" width="300" height="48" rx="8" fill="#ffffff" stroke="#2547f4" stroke-width="1.6"/>
+                    <text x="180" y="352" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="14" font-weight="600" fill="#2547f4" set:html={d.reply}></text>
+                    <text x="180" y="368" text-anchor="middle" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#4a525c" set:html={d.replySub}></text>
+                    <text x="180" y="402" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c" letter-spacing="0.02em" set:html={d.footer}></text>
+                  </svg>
+                  <figcaption set:html={d.caption}></figcaption>
+                </figure>
+            )}
+          </article>
+        ))}
       </div>
     </section>
 
     <!-- ================= SECURITY & GOVERNANCE ================= -->
     <section class="section wrap" id="governance" aria-labelledby="gov-title">
       <div class="eyebrow-row reveal">
-        <p class="eyebrow">Security &amp; governance</p>
-        <button class="share-link" type="button" data-share="/governance" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+        <p class="eyebrow" set:html={t.gov.eyebrow}></p>
+        <button class="share-link" type="button" data-share={p + "/governance"} aria-label={t.share.section}><Fragment set:html={LINK_ICON} /><span>{t.share.label}</span></button>
       </div>
-      <h2 class="section-title reveal" id="gov-title">Built for the boring parts from the first commit.</h2>
-      <p class="section-intro reveal">
-        Enterprise AI lives or dies on where the data sits, who&rsquo;s allowed
-        to see what, and whether you can prove what the system did.
-      </p>
+      <h2 class="section-title reveal" id="gov-title">{t.gov.title}</h2>
+      <p class="section-intro reveal" set:html={t.gov.intro}></p>
       <div class="gov-grid">
-        <article class="gov-item reveal">
-          <h3>Your data stays in your cloud</h3>
-          <p>Everything deploys into your own AWS, Azure, or GCP account, inside your network boundary. Your data isn&rsquo;t sent anywhere it shouldn&rsquo;t be, and it&rsquo;s never used to train a model.</p>
-        </article>
-        <article class="gov-item reveal">
-          <h3>Access control at the retrieval layer</h3>
-          <p>Per-user permissions are enforced before anything reaches a model. People only see answers built from documents they&rsquo;re already allowed to read.</p>
-        </article>
-        <article class="gov-item reveal">
-          <h3>Auditable by design</h3>
-          <p>Every answer cites the sources it came from, and key decisions are logged. When someone asks why the system said what it said, you can show them.</p>
-        </article>
-        <article class="gov-item reveal">
-          <h3>Model-neutral</h3>
-          <p>Claude, OpenAI, Azure OpenAI, or open-weight models on your own hardware &mdash; chosen to fit your risk, latency, and cost profile. Never locked to one vendor.</p>
-        </article>
-        <article class="gov-item reveal">
-          <h3>Inside your process, not around it</h3>
-          <p>I work under your NDA and MSA, through your security review, and alongside your InfoSec and platform teams &mdash; not in a shadow project.</p>
-        </article>
-        <article class="gov-item reveal">
-          <h3>Evals and monitoring from day one</h3>
-          <p>Quality is measured against a real evaluation set before anything ships, and watched for drift after. &ldquo;It feels better&rdquo; never decides a release.</p>
-        </article>
+        {t.gov.items.map(([h, body]) => (
+          <article class="gov-item reveal">
+            <h3>{h}</h3>
+            <p set:html={body}></p>
+          </article>
+        ))}
       </div>
     </section>
 
     <!-- ================= EXPERIENCE ================= -->
     <section class="section wrap" id="experience" aria-labelledby="exp-title">
       <div class="eyebrow-row reveal">
-        <p class="eyebrow">Experience</p>
-        <button class="share-link" type="button" data-share="/experience" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+        <p class="eyebrow">{t.exp.eyebrow}</p>
+        <button class="share-link" type="button" data-share={p + "/experience"} aria-label={t.share.section}><Fragment set:html={LINK_ICON} /><span>{t.share.label}</span></button>
       </div>
-      <h2 class="section-title reveal" id="exp-title">Nearly 20 years of production systems.</h2>
-      <p class="section-intro reveal">
-        From telecom and banking platforms to AI. Trilingual (English, French,
-        German), based in Toronto. Recent roles:
-      </p>
+      <h2 class="section-title reveal" id="exp-title">{t.exp.title}</h2>
+      <p class="section-intro reveal" set:html={t.exp.intro}></p>
 
       <div class="exp-list">
-        <div class="exp-row reveal">
-          <div class="exp-date">2025 – Now</div>
-          <div>
-            <h3 class="exp-head">
-              <span class="exp-role">Founder &amp; Principal</span>
-              <span class="exp-company mono"><a href="https://olochat.ca">Olochat AI Inc. · olochat.ca</a></span>
-            </h3>
-            <p class="exp-detail">AI training for teams through Oloskill, and AI products of our own, each one I architected and built end to end: Olotalk, a production RAG assistant; Oloproof, statistical evaluation for AI releases, in public alpha; Oloform, workflow-app generation, and Olosafe, AI-native storage, both in development.</p>
+        {t.exp.rows.map(([date, role, company, detail], i) => (
+          <div class="exp-row reveal">
+            <div class="exp-date">{i < 2 ? date + " – " + t.exp.now : date}</div>
+            <div>
+              <h3 class="exp-head">
+                <span class="exp-role" set:html={role}></span>
+                <span class="exp-company mono" set:html={company}></span>
+              </h3>
+              <p class="exp-detail" set:html={detail}></p>
+            </div>
           </div>
-        </div>
-        <div class="exp-row reveal">
-          <div class="exp-date">2009 – Now</div>
-          <div>
-            <h3 class="exp-head">
-              <span class="exp-role">Principal Developer &amp; AI Consultant</span>
-              <span class="exp-company mono">Independent practice · Toronto</span>
-            </h3>
-            <p class="exp-detail">Full-stack and AI/LLM delivery for fintech, media, and public-sector clients, end to end.</p>
-          </div>
-        </div>
-        <div class="exp-row reveal">
-          <div class="exp-date">2024 – 2025</div>
-          <div>
-            <h3 class="exp-head">
-              <span class="exp-role">Senior Full-Stack Developer</span>
-              <span class="exp-company mono">BMO · Cloud Center of Excellence</span>
-            </h3>
-            <p class="exp-detail">Built cloud-migration tooling on Next.js, Node.js, and AWS Lambda.</p>
-          </div>
-        </div>
-        <div class="exp-row reveal">
-          <div class="exp-date">2022 – 2024</div>
-          <div>
-            <h3 class="exp-head">
-              <span class="exp-role">Senior Full-Stack Developer</span>
-              <span class="exp-company mono">RBC · Enterprise Risk Management</span>
-            </h3>
-            <p class="exp-detail">Built an interactive risk-visualization tool with graph algorithms and LLM-assisted insights.</p>
-          </div>
-        </div>
-        <div class="exp-row reveal">
-          <div class="exp-date">2018 – 2020</div>
-          <div>
-            <h3 class="exp-head">
-              <span class="exp-role">Senior Full-Stack Developer</span>
-              <span class="exp-company mono">MobileLIVE</span>
-            </h3>
-            <p class="exp-detail">Led fido.ca&rsquo;s AngularJS to Angular 7 migration; built CIBC/Simplii money-transfer features.</p>
-          </div>
-        </div>
-        <div class="exp-row reveal">
-          <div class="exp-date">2018</div>
-          <div>
-            <h3 class="exp-head">
-              <span class="exp-role">Senior Frontend Developer</span>
-              <span class="exp-company mono">Bell Media</span>
-            </h3>
-            <p class="exp-detail">Built features for the Vidi video player used across 25 Bell brands.</p>
-          </div>
-        </div>
+        ))}
       </div>
 
       <div class="exp-actions reveal">
-        <a class="btn btn-ghost" href="/resume.pdf">Download full resume (PDF)</a>
+        <a class="btn btn-ghost" href="/resume.pdf">{t.exp.resume}</a>
       </div>
     </section>
 
     <!-- ================= WRITING ================= -->
     <section class="section wrap" id="writing" aria-labelledby="writing-title">
       <div class="eyebrow-row reveal">
-        <p class="eyebrow">Writing</p>
-        <button class="share-link" type="button" data-share="/writing" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+        <p class="eyebrow">{t.writing.eyebrow}</p>
+        <button class="share-link" type="button" data-share={p + "/writing"} aria-label={t.share.section}><Fragment set:html={LINK_ICON} /><span>{t.share.label}</span></button>
       </div>
-      <h2 class="section-title reveal" id="writing-title">Field notes from production.</h2>
+      <h2 class="section-title reveal" id="writing-title">{t.writing.title}</h2>
       <div class="posts">
-        <a class="post reveal" href="/writing/demo-to-production">
-          <span class="post-date">ESSAY · 2026 · 07</span>
-          <span class="post-title">The gap between an AI demo and production</span>
-        </a>
-        <a class="post reveal" href="/writing/rag-in-production">
-          <span class="post-date">ESSAY · 2026 · 02</span>
-          <span class="post-title">RAG in production: what the demos don&rsquo;t tell you</span>
-        </a>
+        {t.writing.posts.map(([slug, date, ptitle]) => (
+          <a class="post reveal" href={p + "/writing/" + slug}>
+            <span class="post-date">{t.writing.essay} · {date}</span>
+            <span class="post-title" set:html={ptitle}></span>
+          </a>
+        ))}
       </div>
       <p class="writing-more mono reveal">
-        New posts land here first. No newsletter, no popups. <a href="/writing">All writing &rarr;</a>
+        {t.writing.more} <a href={p + "/writing"} set:html={t.writing.all}></a>
       </p>
     </section>
   </main>
@@ -832,47 +651,47 @@ const {
   <footer class="contact" id="contact" aria-labelledby="cta">
     <div class="wrap contact-inner">
       <div>
-        <h2 class="cta" id="cta">Ready to put AI to work in your company?</h2>
-        <p class="cta-sub">Tell me what you&rsquo;re building.</p>
-        <button class="share-link is-light" type="button" data-share="/contact" aria-label="Share a link to the contact form"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+        <h2 class="cta" id="cta" set:html={t.contact.cta}></h2>
+        <p class="cta-sub" set:html={t.contact.sub}></p>
+        <button class="share-link is-light" type="button" data-share={p + "/contact"} aria-label={t.share.contact}><Fragment set:html={LINK_ICON} /><span>{t.share.label}</span></button>
       </div>
 
       <form id="contact-form" class="contact-form" action="https://api.web3forms.com/submit" method="POST">
         <!-- Web3Forms public access key (safe to commit; it ships in the page HTML by design) -->
         <input type="hidden" name="access_key" value="b877a6e5-9225-48f5-ab39-f903494e5a81" />
-        <input type="hidden" name="subject" value="New message from nganso.com" />
+        <input type="hidden" name="subject" value={formSubject} />
         <input type="hidden" name="from_name" value="nganso.com" />
 
         <div class="field">
-          <label for="cf-name">Name</label>
+          <label for="cf-name">{t.contact.name}</label>
           <input id="cf-name" type="text" name="name" autocomplete="name" required />
         </div>
         <div class="field">
-          <label for="cf-email">Email</label>
+          <label for="cf-email">{t.contact.email}</label>
           <input id="cf-email" type="email" name="email" autocomplete="email" required />
         </div>
         <div class="field">
-          <label for="cf-message">Message</label>
-          <textarea id="cf-message" name="message" rows="5" placeholder="What do you want to build?" required></textarea>
+          <label for="cf-message">{t.contact.message}</label>
+          <textarea id="cf-message" name="message" rows="5" placeholder={unescape(t.contact.placeholder)} required></textarea>
         </div>
 
         <!-- Shown only after the readiness check, and only sent if ticked -->
         <div class="field-check" id="readiness-field" hidden>
-          <label><input type="checkbox" id="cf-readiness" checked /> Include my readiness result</label>
+          <label><input type="checkbox" id="cf-readiness" checked /> {t.contact.readiness}</label>
           <p class="readiness-line" id="readiness-line"></p>
         </div>
 
         <!-- Honeypot (leave empty): hidden from people, filled by bots -->
         <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <button class="btn btn-primary" type="submit">Send message</button>
+        <button class="btn btn-primary" type="submit">{t.contact.submit}</button>
         <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
     </div>
 
     <div class="wrap">
       <div class="fine-print">
-        <span>© 2026 Gustave Nganso · Olochat AI Inc. · I&rsquo;m on it.</span>
+        <span set:html={t.contact.fine}></span>
         <span class="links">
           <a href="https://github.com/etobicoke" rel="me">GitHub</a>
           <a href="https://www.linkedin.com/in/gnganso/" rel="me">LinkedIn</a>
@@ -884,6 +703,7 @@ const {
   <!-- Contact form: submit via fetch with an inline result; plain POST still works without JS -->
   <script is:inline>
     (function () {
+      var T = JSON.parse(document.body.getAttribute('data-i18n')).form;
       var form = document.getElementById('contact-form');
       if (!form) return;
       var statusEl = document.getElementById('form-status');
@@ -906,7 +726,7 @@ const {
         }
         var label = btn.textContent;
         btn.disabled = true;
-        btn.textContent = 'Sending…';
+        btn.textContent = T.sending;
         statusEl.textContent = '';
         statusEl.className = 'form-status';
         fetch('https://api.web3forms.com/submit', {
@@ -918,15 +738,15 @@ const {
           .then(function (data) {
             if (data.success) {
               form.reset();
-              statusEl.textContent = 'Thanks, I’ll be in touch.';
+              statusEl.textContent = T.thanks;
               statusEl.classList.add('is-ok');
             } else {
-              statusEl.textContent = data.message || 'Something went wrong. Please try again.';
+              statusEl.textContent = data.message || T.error;
               statusEl.classList.add('is-err');
             }
           })
           .catch(function () {
-            statusEl.textContent = 'Network error. Please try again in a moment.';
+            statusEl.textContent = T.network;
             statusEl.classList.add('is-err');
           })
           .finally(function () {
@@ -939,26 +759,25 @@ const {
 
   <!-- Desktop share menu, positioned under whichever Share button opened it -->
   <div class="share-menu" id="share-menu" role="menu" hidden>
-    <button type="button" role="menuitem" data-act="copy"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10V4a1 1 0 011-1h6"/></svg><span>Copy link</span></button>
+    <button type="button" role="menuitem" data-act="copy"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10V4a1 1 0 011-1h6"/></svg><span>{t.share.copy}</span></button>
     <a role="menuitem" data-act="whatsapp" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 13.5l.8-2.6A5.5 5.5 0 1113.5 8 5.5 5.5 0 015.2 12.7z"/></svg><span>WhatsApp</span></a>
     <a role="menuitem" data-act="linkedin" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 7v4M5 5v.01M8 11V7m0 1.5a1.5 1.5 0 013 0V11"/></svg><span>LinkedIn</span></a>
-    <a role="menuitem" data-act="email"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/></svg><span>Email</span></a>
+    <a role="menuitem" data-act="email"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/></svg><span>{t.share.email}</span></a>
   </div>
 
   <!-- Sharing: per-section links, open-at-section, and an address bar that follows the reader -->
   <script is:inline>
     (function () {
-      var PATHS = { services: '/services', work: '/work', governance: '/governance', experience: '/experience', contact: '/contact' };
+      var I18N = JSON.parse(document.body.getAttribute('data-i18n'));
+      var P = document.body.getAttribute('data-prefix') || '';
+      var HOME_PATH = P + '/';
+      var PATHS = { services: P + '/services', work: P + '/work', governance: P + '/governance', experience: P + '/experience', contact: P + '/contact' };
 
       // Share buttons: the phone's own share sheet (WhatsApp, Messages, LinkedIn…)
       // where there is one; on desktop a small menu.
       var menu = document.getElementById('share-menu');
       var openBtn = null;
-      var TITLES = {
-        '/services': 'How I work with companies', '/work': 'Selected work',
-        '/governance': 'Security & governance for enterprise AI', '/experience': 'Experience',
-        '/writing': 'Writing', '/contact': 'Contact'
-      };
+      var TITLES = I18N.titles;
       function closeMenu() {
         if (menu.hidden) return;
         menu.hidden = true;
@@ -969,7 +788,7 @@ const {
         var label = btn.querySelector('span');
         label.textContent = text;
         btn.classList.add('is-done');
-        setTimeout(function () { label.textContent = 'Share'; btn.classList.remove('is-done'); }, 2200);
+        setTimeout(function () { label.textContent = I18N.share; btn.classList.remove('is-done'); }, 2200);
       }
       function track(path, via) {
         if (window.gtag) gtag('event', 'share_section', { section: path, method: via });
@@ -1020,7 +839,7 @@ const {
           e.preventDefault();
           closeMenu();
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(function () { flash(btn, 'Link copied'); }, function () { flash(btn, url); });
+            navigator.clipboard.writeText(url).then(function () { flash(btn, I18N.copied); }, function () { flash(btn, url); });
           } else { flash(btn, url); }
         } else {
           setTimeout(closeMenu, 0);
@@ -1059,14 +878,14 @@ const {
       var current = location.pathname;
       var setPath = function (p) {
         if (p === current) return;
-        if (p !== '/' && current.indexOf(p + '/') === 0) return; // still in that section
+        if (p !== HOME_PATH && current.indexOf(p + '/') === 0) return; // still in that section
         current = p;
         history.replaceState(null, '', p);
       };
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (!e.isIntersecting) return;
-          setPath(PATHS[e.target.id] || '/');
+          setPath(PATHS[e.target.id] || HOME_PATH);
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
       ['top', 'services', 'work', 'governance', 'experience', 'writing', 'contact'].forEach(function (id) {

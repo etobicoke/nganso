@@ -1,0 +1,11 @@
+---
+// French and German homepages: /fr/ and /de/.
+import Home from "../../components/Home.astro";
+import type { Lang } from "../../i18n/home";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "fr" } }, { params: { lang: "de" } }];
+}
+const { lang } = Astro.params as { lang: Lang };
+---
+<Home lang={lang} />
