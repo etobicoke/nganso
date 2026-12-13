@@ -11,11 +11,11 @@
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p public/og
+mkdir -p public/og public/og/fr public/og/de
 
 make() {
   local name="$1" label="$2" line1="$3" line2="$4"
-  cat > "${TMPDIR:-/tmp}/og-$name.svg" <<SVG
+  cat > "${TMPDIR:-/tmp}/og-${name//\//-}.svg" <<SVG
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#ffffff"/>
   <rect x="0" y="0" width="1200" height="12" fill="#2547f4"/>
@@ -28,8 +28,8 @@ make() {
   <text x="1120" y="552" text-anchor="end" font-family="IBM Plex Mono" font-size="24" fill="#4a525c">nganso.com</text>
 </svg>
 SVG
-  rsvg-convert -w 1200 -h 630 "${TMPDIR:-/tmp}/og-$name.svg" -o "public/og/$name.png"
-  rm "${TMPDIR:-/tmp}/og-$name.svg"
+  rsvg-convert -w 1200 -h 630 "${TMPDIR:-/tmp}/og-${name//\//-}.svg" -o "public/og/$name.png"
+  rm "${TMPDIR:-/tmp}/og-${name//\//-}.svg"
   echo "  public/og/$name.png"
 }
 
@@ -50,3 +50,37 @@ make oloskill             "SELECTED WORK · OLOSKILL"     "AI training, so teams
 make olosafe              "SELECTED WORK · OLOSAFE"      "Your data."                  "One home."
 make risk-explorer        "SELECTED WORK · RBC"          "Risk Explorer:"              "tracing risk across data."
 make cloud-migration-diff "SELECTED WORK · BMO"          "Cloud Migration Diff:"       "config reviews, readable."
+
+# French (public/og/fr/…) — neutral international French, "IA".
+make fr/home       "TORONTO · CONSULTANT EN IA"   "L’IA dans votre entreprise."   "Je m’en occupe."
+make fr/services   "MA FAÇON DE TRAVAILLER"       "Intégré à votre équipe."       "L’IA en production."
+make fr/work       "RÉALISATIONS"                 "Des choses construites"        "qui tournent."
+make fr/governance "SÉCURITÉ ET GOUVERNANCE"      "Pensé pour l’essentiel"        "dès le premier commit."
+make fr/experience "PARCOURS"                     "Près de 20 ans de"             "systèmes en production."
+make fr/contact    "CONTACT"                      "Prêt pour l’IA ?" "Parlez-moi de votre projet."
+make fr/readiness  "GRATUIT · ENVIRON 5 MINUTES"  "Votre entreprise est-elle"     "prête pour l’IA ?"
+make fr/writing    "ARTICLES"                     "Notes de terrain,"             "tirées de la production."
+make fr/olotalk              "RÉALISATIONS · OLOTALK"   "Un assistant IA qui répond"   "à partir de votre contenu."
+make fr/oloproof             "RÉALISATIONS · OLOPROOF"  "Le changement a-t-il"         "vraiment aidé ?"
+make fr/oloform              "RÉALISATIONS · OLOFORM"   "Des applications métier"      "en langage courant."
+make fr/oloskill             "RÉALISATIONS · OLOSKILL"  "La formation IA"              "pour vos équipes."
+make fr/olosafe              "RÉALISATIONS · OLOSAFE"   "Vos données."                 "Un seul endroit."
+make fr/risk-explorer        "RÉALISATIONS · RBC"       "Risk Explorer :"              "le risque, relié."
+make fr/cloud-migration-diff "RÉALISATIONS · BMO"       "Cloud Migration Diff :"       "des configs lisibles."
+
+# German (public/og/de/…) — Sie, "KI".
+make de/home       "TORONTO · KI-BERATER"         "KI in Ihrem Unternehmen."      "Ich kümmere mich darum."
+make de/services   "WIE ICH ARBEITE"              "Eingebettet in Ihr Team."      "KI in Produktion."
+make de/work       "AUSGEWÄHLTE PROJEKTE"         "Dinge, die ich gebaut habe"    "und die laufen."
+make de/governance "SICHERHEIT UND GOVERNANCE"    "Für die unbequemen Teile"     "ab dem ersten Commit."
+make de/experience "ERFAHRUNG"                    "Fast 20 Jahre"                 "Produktionssysteme."
+make de/contact    "KONTAKT"                      "Bereit für KI?" "Erzählen Sie mir davon."
+make de/readiness  "KOSTENLOS · ETWA 5 MINUTEN"   "Ist Ihr Unternehmen bereit"    "für KI in Produktion?"
+make de/writing    "ARTIKEL"                      "Notizen"                       "aus der Produktion."
+make de/olotalk              "PROJEKTE · OLOTALK"       "Ein KI-Assistent, der aus"    "Ihren Inhalten antwortet."
+make de/oloproof             "PROJEKTE · OLOPROOF"      "Hat die Änderung es"          "wirklich verbessert?"
+make de/oloform              "PROJEKTE · OLOFORM"       "Prozess-Apps"                 "aus Alltagssprache."
+make de/oloskill             "PROJEKTE · OLOSKILL"      "KI-Schulungen, damit Teams"   "betreiben, was gebaut wird."
+make de/olosafe              "PROJEKTE · OLOSAFE"       "Ihre Daten."                  "Ein Zuhause."
+make de/risk-explorer        "PROJEKTE · RBC"           "Risk Explorer:"               "Risiken im Zusammenhang."
+make de/cloud-migration-diff "PROJEKTE · BMO"           "Cloud Migration Diff:"        "lesbare Konfigurationen."
