@@ -275,6 +275,22 @@ Details worth knowing:
 
 ---
 
+### Sharing
+Each homepage section has its own URL: `/services`, `/work`, `/governance`,
+`/experience`, `/contact` (`src/pages/[section].astro`), and each project
+too: `/work/olotalk`, `/work/oloproof`, `/work/oloform`, `/work/oloskill`,
+`/work/olosafe`, `/work/risk-explorer`, `/work/cloud-migration-diff`
+(`src/pages/work/[project].astro`; the card ids in `Home.astro` must match). Each is the homepage
+opened at that section, with its own title, description and preview image,
+and a canonical link to `/` so search engines index one copy. A Share button
+by each section title opens the phone's share sheet, or on desktop a menu
+with Copy link, WhatsApp, LinkedIn and Email. The address bar follows the
+section being read. Preview images (1200×630) live in `public/og/` and are
+made by `scripts/make-og-images.sh`; re-run it after changing a section's
+headline. Image-search blocking doesn't affect previews.
+
+---
+
 ## 7. Open TODOs / next steps
 
 Ranked by value. The top one needs something only Gustave can provide.

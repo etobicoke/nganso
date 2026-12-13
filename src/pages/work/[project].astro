@@ -1,0 +1,26 @@
+---
+// One shareable URL per project: /work/olotalk, /work/oloproof, … Each is the
+// homepage opened at that project's card (highlighted briefly), with its own
+// title, description and preview image. Canonical stays /.
+import Home from "../../components/Home.astro";
+
+export function getStaticPaths() {
+  const projects = [
+    ["olotalk", "Olotalk — a production AI assistant", "An AI assistant that answers only from a company's own content, and says so when it can't. Hybrid retrieval over Qdrant, in English, French and German."],
+    ["oloproof", "Oloproof — a release gate for AI", "Says whether a change to an AI system actually made it better: pass, fail, or not enough evidence yet, decided on confidence intervals. In public alpha."],
+    ["oloform", "Oloform — workflow apps from plain language", "Turns a plain-language description of a business workflow into a tested app the customer owns. Deterministic Rust compiler, sandboxed checks, human approval."],
+    ["oloskill", "Oloskill — AI training for teams", "Structured courses on coding with AI and AI compliance, in English and French, so teams can run what gets built."],
+    ["olosafe", "Olosafe — your data, one home", "AI-native storage that brings files, email and photos from many accounts into one place. Nothing is removed without explicit approval. In development."],
+    ["risk-explorer", "Risk Explorer at RBC", "An interactive tool that let RBC risk analysts trace relationships across their data, with linked charts, graph algorithms and LLM tooling."],
+    ["cloud-migration-diff", "Cloud Migration Diff at BMO", "Made BMO's cloud-migration config reviews readable, with secure access boundaries through AWS IAM and STS."],
+  ];
+  return projects.map(([project, name, description]) => ({
+    params: { project },
+    props: { title: `${name} · Gustave Nganso`, description },
+  }));
+}
+
+const { project } = Astro.params;
+const { title, description } = Astro.props;
+---
+<Home section="work" project={project} title={title} description={description} />

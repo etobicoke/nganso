@@ -1,0 +1,50 @@
+---
+// One shareable URL per homepage section: /services, /work, /governance,
+// /experience, /contact. Each is the homepage, opened at that section, with
+// its own title and description for link previews (canonical stays /).
+import Home from "../components/Home.astro";
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { section: "services" },
+      props: {
+        title: "How I work with companies · Gustave Nganso",
+        description: "Embedded in your team: an AI opportunity audit, integration and custom builds, then training and a clean handover. AI running in production, not a deck about it.",
+      },
+    },
+    {
+      params: { section: "work" },
+      props: {
+        title: "Selected work · Gustave Nganso",
+        description: "Olotalk, Oloproof, Oloform, Oloskill and Olosafe, plus production work for RBC and BMO. Things I built that run.",
+      },
+    },
+    {
+      params: { section: "governance" },
+      props: {
+        title: "Security & governance for enterprise AI · Gustave Nganso",
+        description: "Your data stays in your cloud, access control at retrieval, auditable by design, model-neutral, and evals from day one.",
+      },
+    },
+    {
+      params: { section: "experience" },
+      props: {
+        title: "Experience · Gustave Nganso",
+        description: "Nearly 20 years of production systems, from telecom and banking platforms to AI. RBC, BMO, Bell Media, CIBC/Simplii. Trilingual, based in Toronto.",
+      },
+    },
+    {
+      params: { section: "contact" },
+      props: {
+        title: "Contact · Gustave Nganso",
+        description: "Ready to put AI to work in your company? Tell me what you're building.",
+      },
+    },
+  ];
+}
+
+const { section } = Astro.params;
+const { title, description } = Astro.props;
+---
+<Home section={section} title={title} description={description} />

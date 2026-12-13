@@ -1,5 +1,9 @@
 ---
-// Homepage — Gustave Nganso.
+// Homepage — Gustave Nganso. Rendered at / and, for sharing, at one path per
+// section (/services, /work, /governance, /experience, /contact; see
+// src/pages/[section].astro). A section page is this same page with its own
+// title and description for link previews, scrolled to that section on load,
+// and canonical to / so search engines index one copy.
 // Self-contained page (does NOT use Layout.astro, which carries the old site's
 // video/coming-soon styles). Shared tokens, nav and buttons live in
 // src/styles/site.css; the <head> basics (GA G-1KVEFPH9TZ, fonts) in SiteHead.
@@ -10,13 +14,31 @@
 import "../styles/site.css";
 import SiteHead from "../components/SiteHead.astro";
 import OlotalkWidget from "../components/OlotalkWidget.astro";
+
+interface Props {
+  /** Section id to open at, e.g. "work". Omit for the homepage. */
+  section?: string;
+  /** Project card id to open at, e.g. "olotalk" (served at /work/olotalk). */
+  project?: string;
+  title?: string;
+  description?: string;
+}
+const {
+  section,
+  project,
+  title = "Gustave Nganso · AI in your company. I'm on it.",
+  description = "Gustave Nganso — Toronto-based AI consultant and founder of Olochat AI Inc. Nearly 20 years shipping production systems; I help enterprises put AI to work — RAG, LLM assistants, and automation that actually runs.",
+} = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <SiteHead
-    title="Gustave Nganso · AI in your company. I'm on it."
-    description="Gustave Nganso — Toronto-based AI consultant and founder of Olochat AI Inc. Nearly 20 years shipping production systems; I help enterprises put AI to work — RAG, LLM assistants, and automation that actually runs."
+    title={title}
+    description={description}
+    path={project ? `/work/${project}` : section ? `/${section}` : "/"}
+    canonical="/"
+    image={`/og/${project ?? section ?? "home"}.png`}
   />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@100..900&display=swap" rel="stylesheet" />
   <style is:global>
@@ -29,6 +51,31 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
       color: var(--accent);
       letter-spacing: 0.02em;
     }
+    .eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; }
+    .eyebrow-row .eyebrow { margin: 0; }
+    .share-link {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+      font-family: var(--mono); font-size: var(--fs-small); color: var(--gray);
+      background: transparent; border: 1px solid var(--hairline); border-radius: 999px;
+      padding: 6px 14px; cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .share-link:hover { color: var(--accent); border-color: var(--accent); }
+    .share-link.is-done { color: var(--accent); border-color: var(--accent); }
+    .share-link.is-light { margin-top: 28px; color: #dfe5ff; border-color: #6f86f7; }
+    .share-link.is-light:hover, .share-link.is-light.is-done { color: #fff; border-color: #fff; }
+    .share-menu {
+      position: absolute; z-index: 200; min-width: 220px;
+      background: #fff; border: 1px solid var(--hairline); border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(16, 20, 24, 0.12); padding: 6px;
+    }
+    .share-menu a, .share-menu button {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+      padding: 8px 12px; border: 0; border-radius: 8px; background: none;
+      font: inherit; font-size: 15px; color: var(--ink); text-decoration: none; text-align: left; cursor: pointer;
+    }
+    .share-menu a:hover, .share-menu button:hover, .share-menu a:focus-visible, .share-menu button:focus-visible { background: var(--panel); }
+    .share-menu svg { flex: none; color: var(--gray); }
     .section-title {
       margin: 0;
       max-width: 900px;
@@ -164,6 +211,16 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
     }
     .card:hover { transform: translateY(-3px); }
     .card-meta { margin: 0; color: var(--gray); font-size: var(--fs-small); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .share-link.is-small { min-height: 32px; padding: 4px 12px; background: #fff; }
+    .card { scroll-margin-top: 96px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .card.is-focus { animation: focusRing 2.4s ease-out 0.3s both; }
+      @keyframes focusRing {
+        0%, 60% { box-shadow: 0 0 0 3px var(--accent); }
+        100% { box-shadow: 0 0 0 3px rgba(37, 71, 244, 0); }
+      }
+    }
     .card h3 { margin: 14px 0; font-size: clamp(28px, 3vw, 34px); letter-spacing: -0.02em; line-height: 1.1; }
     .card p.card-text { margin: 0; font-size: var(--fs-text); line-height: 1.6; color: var(--gray); }
     .card p.card-text strong { color: var(--ink); font-weight: 600; }
@@ -253,6 +310,10 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
     .field textarea { min-height: 128px; resize: vertical; }
     .field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
     .contact-form .btn { justify-self: start; }
+    .field-check { background: var(--panel); border-radius: 12px; padding: 14px 16px; }
+    .field-check label { display: flex; gap: 10px; align-items: center; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .field-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .readiness-line { margin: 6px 0 0 28px; font-size: 14px; line-height: 1.5; color: var(--gray); }
     .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
     .form-status { margin: 0; font-family: var(--mono); font-size: var(--fs-meta); min-height: 1.2em; color: var(--gray); }
     .form-status.is-ok { color: var(--accent); }
@@ -297,7 +358,7 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
     @media (prefers-reduced-motion: reduce) { .dot::after { display: none; } }
   </style>
 </head>
-<body>
+<body data-section={project ?? section}>
 
   <header class="nav">
     <div class="wrap nav-inner">
@@ -358,12 +419,13 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
     <section class="section wrap" aria-labelledby="promo-title">
       <div class="promo reveal">
         <div>
-          <p class="eyebrow">Free · about 4 minutes · nothing to sign up for</p>
+          <p class="eyebrow">Free · about 5 minutes · nothing to sign up for</p>
           <h2 id="promo-title">Is your company ready for AI in production?</h2>
           <p class="promo-text">
-            Eight questions about your use case, data, governance and team. You
-            get an honest read on where you stand, what to fix first, and
-            whether to skip it for now. Come back and retake it as things change.
+            The questions I ask in a first meeting, about your use case, data,
+            governance, team and measurement. You get a score, the three things
+            to fix first and a suggested first step. Come back and see what
+            changed.
           </p>
           <a class="btn btn-light" href="/readiness">Start the check &rarr;</a>
         </div>
@@ -373,14 +435,18 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           <div class="bar-row"><div class="bar-head"><span>Data</span><span class="mono">Gap</span></div><div class="bar"><span class="is-low" style="width: 25%"></span></div></div>
           <div class="bar-row"><div class="bar-head"><span>Governance</span><span class="mono">Needs work</span></div><div class="bar"><span style="width: 75%"></span></div></div>
           <div class="bar-row"><div class="bar-head"><span>Team</span><span class="mono">Needs work</span></div><div class="bar"><span style="width: 50%"></span></div></div>
-          <p class="sample-note">Verdict: <strong>start with a pilot</strong>, and find out where the content lives and who can see it first.</p>
+          <div class="bar-row"><div class="bar-head"><span>Measurement</span><span class="mono">Gap</span></div><div class="bar"><span class="is-low" style="width: 25%"></span></div></div>
+          <p class="sample-note">Verdict: <strong>start with a pilot</strong>. Fix first: settle who can see what, and map where the content lives.</p>
         </div>
       </div>
     </section>
 
     <!-- ================= SERVICES ================= -->
     <section class="section wrap" id="services" aria-labelledby="services-title">
-      <p class="eyebrow reveal">How I work with companies</p>
+      <div class="eyebrow-row reveal">
+        <p class="eyebrow">How I work with companies</p>
+        <button class="share-link" type="button" data-share="/services" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+      </div>
       <h2 class="section-title reveal" id="services-title">Embedded in your team. AI running in production, not a deck about it.</h2>
       <p class="section-intro reveal">
         I work <strong>embedded in your team</strong> &mdash; in your codebase,
@@ -443,14 +509,20 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
 
     <!-- ================= SELECTED WORK ================= -->
     <section class="section wrap" id="work" aria-labelledby="work-title">
-      <p class="eyebrow reveal">Selected work</p>
+      <div class="eyebrow-row reveal">
+        <p class="eyebrow">Selected work</p>
+        <button class="share-link" type="button" data-share="/work" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+      </div>
       <h2 class="section-title reveal" id="work-title">Things I built that run.</h2>
 
       <div class="work-grid">
         <!-- Olotalk: featured, with the architecture diagram -->
-        <article class="card card-featured reveal">
+        <article id="olotalk" class="card card-featured reveal">
           <div>
-            <p class="card-meta mono">2025–Now · Olochat AI · RAG platform</p>
+            <div class="card-top">
+              <p class="card-meta mono">2025–Now · Olochat AI · RAG platform</p>
+              <button class="share-link is-small" type="button" data-share="/work/olotalk" data-title="Olotalk" aria-label="Share a link to Olotalk"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+            </div>
             <h3>
               <span class="visually-hidden">Olotalk</span><img class="wordmark is-olotalk" src="/assets/images/logos/olotalk-logo.svg" alt="" width="155" height="35" loading="lazy" decoding="async" />
             </h3>
@@ -506,8 +578,11 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           </figure>
         </article>
 
-        <article class="card reveal">
-          <p class="card-meta mono">2026–Now · Olochat AI · AI evaluation</p>
+        <article id="oloproof" class="card reveal">
+          <div class="card-top">
+            <p class="card-meta mono">2026–Now · Olochat AI · AI evaluation</p>
+            <button class="share-link is-small" type="button" data-share="/work/oloproof" data-title="Oloproof" aria-label="Share a link to Oloproof"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+          </div>
           <h3><span class="visually-hidden">Oloproof</span><span class="lockup"><img class="lockup-icon is-oloproof" src="/assets/images/logos/oloproof-icon.svg" alt="" width="499" height="300" loading="lazy" decoding="async" /><img class="wordmark is-oloproof" src="/assets/images/logos/oloproof-logo.svg" alt="" width="135" height="32" loading="lazy" decoding="async" /></span></h3>
           <ul class="tags"><li>LLM evals</li><li>LLM-as-judge</li><li>Statistics</li><li>Python</li></ul>
           <p class="card-text">
@@ -524,8 +599,11 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           </div>
         </article>
 
-        <article class="card reveal">
-          <p class="card-meta mono">2026 · Olochat AI · In development</p>
+        <article id="oloform" class="card reveal">
+          <div class="card-top">
+            <p class="card-meta mono">2026 · Olochat AI · In development</p>
+            <button class="share-link is-small" type="button" data-share="/work/oloform" data-title="Oloform" aria-label="Share a link to Oloform"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+          </div>
           <h3><span class="visually-hidden">Oloform</span><img class="wordmark" src="/assets/images/logos/oloform-logo.svg" alt="" width="171" height="30" loading="lazy" decoding="async" /></h3>
           <ul class="tags"><li>Rust</li><li>Code generation</li><li>Sandboxing</li><li>Open-weight LLMs</li></ul>
           <p class="card-text">
@@ -540,8 +618,11 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           </div>
         </article>
 
-        <article class="card reveal">
-          <p class="card-meta mono">Olochat AI · AI training</p>
+        <article id="oloskill" class="card reveal">
+          <div class="card-top">
+            <p class="card-meta mono">Olochat AI · AI training</p>
+            <button class="share-link is-small" type="button" data-share="/work/oloskill" data-title="Oloskill" aria-label="Share a link to Oloskill"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+          </div>
           <h3 aria-label="Oloskill"><span class="lockup" aria-hidden="true"><svg class="lockup-icon" viewBox="0 0 100 100" width="34" height="34"><rect width="100" height="100" rx="22" fill="#3a1f3d"/><rect x="23.5" y="22" width="4" height="56" fill="#c9b8e8"/><rect x="35.5" y="22" width="11" height="56" fill="#c9b8e8"/><rect x="54.5" y="22" width="22" height="56" fill="#ff7a59"/></svg><span class="oloskill-mark"><span class="olo"><span style="font-weight:100">o</span><span style="font-weight:200">l</span><span style="font-weight:300">o</span></span><span style="font-weight:400">s</span><span style="font-weight:500">k</span><span style="font-weight:700">i</span><span style="font-weight:800">l</span><span style="font-weight:900">l</span></span></span></h3>
           <ul class="tags"><li>Training</li><li>Coding with AI</li><li>AI compliance</li><li>EN / FR</li></ul>
           <p class="card-text">
@@ -555,8 +636,11 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           </div>
         </article>
 
-        <article class="card reveal">
-          <p class="card-meta mono">2026 · Olochat AI · In development</p>
+        <article id="olosafe" class="card reveal">
+          <div class="card-top">
+            <p class="card-meta mono">2026 · Olochat AI · In development</p>
+            <button class="share-link is-small" type="button" data-share="/work/olosafe" data-title="Olosafe" aria-label="Share a link to Olosafe"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+          </div>
           <h3><span class="visually-hidden">Olosafe</span><img class="wordmark is-olosafe" src="/assets/images/logos/olosafe-logo.svg" alt="" width="164" height="40" loading="lazy" decoding="async" /></h3>
           <ul class="tags"><li>Storage</li><li>AI agents</li><li>Connectors</li><li>Encryption</li></ul>
           <p class="card-text">
@@ -570,8 +654,11 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           </div>
         </article>
 
-        <article class="card reveal">
-          <p class="card-meta mono">2022–24 · RBC · Data viz + LLM</p>
+        <article id="risk-explorer" class="card reveal">
+          <div class="card-top">
+            <p class="card-meta mono">2022–24 · RBC · Data viz + LLM</p>
+            <button class="share-link is-small" type="button" data-share="/work/risk-explorer" data-title="Risk Explorer" aria-label="Share a link to Risk Explorer"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+          </div>
           <h3>Risk Explorer</h3>
           <ul class="tags"><li>React</li><li>Python / Django</li><li>Graph algorithms</li><li>LLM tooling</li></ul>
           <p class="card-text">
@@ -582,8 +669,11 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
           </p>
         </article>
 
-        <article class="card reveal">
-          <p class="card-meta mono">2024–25 · BMO · Cloud tooling</p>
+        <article id="cloud-migration-diff" class="card reveal">
+          <div class="card-top">
+            <p class="card-meta mono">2024–25 · BMO · Cloud tooling</p>
+            <button class="share-link is-small" type="button" data-share="/work/cloud-migration-diff" data-title="Cloud Migration Diff" aria-label="Share a link to Cloud Migration Diff"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+          </div>
           <h3>Cloud Migration Diff</h3>
           <ul class="tags"><li>Next.js</li><li>AWS Lambda</li><li>IAM / STS</li><li>DynamoDB</li></ul>
           <p class="card-text">
@@ -598,7 +688,10 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
 
     <!-- ================= SECURITY & GOVERNANCE ================= -->
     <section class="section wrap" id="governance" aria-labelledby="gov-title">
-      <p class="eyebrow reveal">Security &amp; governance</p>
+      <div class="eyebrow-row reveal">
+        <p class="eyebrow">Security &amp; governance</p>
+        <button class="share-link" type="button" data-share="/governance" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+      </div>
       <h2 class="section-title reveal" id="gov-title">Built for the boring parts from the first commit.</h2>
       <p class="section-intro reveal">
         Enterprise AI lives or dies on where the data sits, who&rsquo;s allowed
@@ -634,7 +727,10 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
 
     <!-- ================= EXPERIENCE ================= -->
     <section class="section wrap" id="experience" aria-labelledby="exp-title">
-      <p class="eyebrow reveal">Experience</p>
+      <div class="eyebrow-row reveal">
+        <p class="eyebrow">Experience</p>
+        <button class="share-link" type="button" data-share="/experience" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+      </div>
       <h2 class="section-title reveal" id="exp-title">Nearly 20 years of production systems.</h2>
       <p class="section-intro reveal">
         From telecom and banking platforms to AI. Trilingual (English, French,
@@ -711,7 +807,10 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
 
     <!-- ================= WRITING ================= -->
     <section class="section wrap" id="writing" aria-labelledby="writing-title">
-      <p class="eyebrow reveal">Writing</p>
+      <div class="eyebrow-row reveal">
+        <p class="eyebrow">Writing</p>
+        <button class="share-link" type="button" data-share="/writing" aria-label="Share a link to this section"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
+      </div>
       <h2 class="section-title reveal" id="writing-title">Field notes from production.</h2>
       <div class="posts">
         <a class="post reveal" href="/writing/demo-to-production">
@@ -735,6 +834,7 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
       <div>
         <h2 class="cta" id="cta">Ready to put AI to work in your company?</h2>
         <p class="cta-sub">Tell me what you&rsquo;re building.</p>
+        <button class="share-link is-light" type="button" data-share="/contact" aria-label="Share a link to the contact form"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8.5 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/></svg><span>Share</span></button>
       </div>
 
       <form id="contact-form" class="contact-form" action="https://api.web3forms.com/submit" method="POST">
@@ -754,6 +854,12 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
         <div class="field">
           <label for="cf-message">Message</label>
           <textarea id="cf-message" name="message" rows="5" placeholder="What do you want to build?" required></textarea>
+        </div>
+
+        <!-- Shown only after the readiness check, and only sent if ticked -->
+        <div class="field-check" id="readiness-field" hidden>
+          <label><input type="checkbox" id="cf-readiness" checked /> Include my readiness result</label>
+          <p class="readiness-line" id="readiness-line"></p>
         </div>
 
         <!-- Honeypot (leave empty): hidden from people, filled by bots -->
@@ -782,8 +888,22 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
       if (!form) return;
       var statusEl = document.getElementById('form-status');
       var btn = form.querySelector('button[type="submit"]');
+
+      // Readiness result from this browser session, offered (not sent) until ticked.
+      var readiness = null;
+      try { readiness = JSON.parse(sessionStorage.getItem('nganso-readiness-summary')); } catch (e) {}
+      if (readiness && readiness.line) {
+        document.getElementById('readiness-field').hidden = false;
+        document.getElementById('readiness-line').textContent = readiness.line;
+      }
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        var data = Object.fromEntries(new FormData(form));
+        var tick = document.getElementById('cf-readiness');
+        if (readiness && readiness.line && tick && tick.checked && !document.getElementById('readiness-field').hidden) {
+          data.readiness = readiness.line + ' ' + readiness.link;
+        }
         var label = btn.textContent;
         btn.disabled = true;
         btn.textContent = 'Sending…';
@@ -792,7 +912,7 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
         fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+          body: JSON.stringify(data)
         })
           .then(function (res) { return res.json(); })
           .then(function (data) {
@@ -813,6 +933,145 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
             btn.disabled = false;
             btn.textContent = label;
           });
+      });
+    })();
+  </script>
+
+  <!-- Desktop share menu, positioned under whichever Share button opened it -->
+  <div class="share-menu" id="share-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-act="copy"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10V4a1 1 0 011-1h6"/></svg><span>Copy link</span></button>
+    <a role="menuitem" data-act="whatsapp" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 13.5l.8-2.6A5.5 5.5 0 1113.5 8 5.5 5.5 0 015.2 12.7z"/></svg><span>WhatsApp</span></a>
+    <a role="menuitem" data-act="linkedin" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 7v4M5 5v.01M8 11V7m0 1.5a1.5 1.5 0 013 0V11"/></svg><span>LinkedIn</span></a>
+    <a role="menuitem" data-act="email"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 9l5.5-4.5"/></svg><span>Email</span></a>
+  </div>
+
+  <!-- Sharing: per-section links, open-at-section, and an address bar that follows the reader -->
+  <script is:inline>
+    (function () {
+      var PATHS = { services: '/services', work: '/work', governance: '/governance', experience: '/experience', contact: '/contact' };
+
+      // Share buttons: the phone's own share sheet (WhatsApp, Messages, LinkedIn…)
+      // where there is one; on desktop a small menu.
+      var menu = document.getElementById('share-menu');
+      var openBtn = null;
+      var TITLES = {
+        '/services': 'How I work with companies', '/work': 'Selected work',
+        '/governance': 'Security & governance for enterprise AI', '/experience': 'Experience',
+        '/writing': 'Writing', '/contact': 'Contact'
+      };
+      function closeMenu() {
+        if (menu.hidden) return;
+        menu.hidden = true;
+        if (openBtn) { openBtn.setAttribute('aria-expanded', 'false'); openBtn.focus(); }
+        openBtn = null;
+      }
+      function flash(btn, text) {
+        var label = btn.querySelector('span');
+        label.textContent = text;
+        btn.classList.add('is-done');
+        setTimeout(function () { label.textContent = 'Share'; btn.classList.remove('is-done'); }, 2200);
+      }
+      function track(path, via) {
+        if (window.gtag) gtag('event', 'share_section', { section: path, method: via });
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll('.share-link'), function (btn) {
+        btn.setAttribute('aria-haspopup', 'menu');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var path = btn.getAttribute('data-share');
+          var url = location.origin + path;
+          var title = (btn.getAttribute('data-title') || TITLES[path] || 'Gustave Nganso') + ' · Gustave Nganso';
+
+          if (window.matchMedia('(pointer: coarse)').matches && navigator.share) {
+            navigator.share({ title: title, url: url }).then(function () { track(path, 'native'); }, function () {});
+            return;
+          }
+          if (openBtn === btn) { closeMenu(); return; }
+
+          menu.querySelector('[data-act="whatsapp"]').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
+          menu.querySelector('[data-act="linkedin"]').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url);
+          menu.querySelector('[data-act="email"]').href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(url);
+          menu.setAttribute('data-path', path);
+          menu.setAttribute('data-url', url);
+
+          var r = btn.getBoundingClientRect();
+          menu.hidden = false;
+          var left = Math.min(r.right + window.scrollX - menu.offsetWidth, window.scrollX + document.documentElement.clientWidth - menu.offsetWidth - 12);
+          menu.style.left = Math.max(12, left) + 'px';
+          menu.style.top = (r.bottom + window.scrollY + 8) + 'px';
+          if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+          openBtn = btn;
+          btn.setAttribute('aria-expanded', 'true');
+          menu.querySelector('[role="menuitem"]').focus();
+        });
+      });
+
+      menu.addEventListener('click', function (e) {
+        var item = e.target.closest('[data-act]');
+        if (!item) return;
+        var act = item.getAttribute('data-act');
+        var path = menu.getAttribute('data-path');
+        var url = menu.getAttribute('data-url');
+        var btn = openBtn;
+        track(path, act);
+        if (act === 'copy') {
+          e.preventDefault();
+          closeMenu();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () { flash(btn, 'Link copied'); }, function () { flash(btn, url); });
+          } else { flash(btn, url); }
+        } else {
+          setTimeout(closeMenu, 0);
+        }
+      });
+      document.addEventListener('click', function (e) { if (!menu.contains(e.target)) closeMenu(); });
+      document.addEventListener('keydown', function (e) {
+        if (menu.hidden) return;
+        var items = Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"]'));
+        var i = items.indexOf(document.activeElement);
+        if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+        else if (e.key === 'Tab') { closeMenu(); }
+      });
+      window.addEventListener('resize', closeMenu);
+
+      // A section page opens at its section.
+      var start = document.body.getAttribute('data-section');
+      if (start) {
+        var target = document.getElementById(start);
+        if (target) {
+          var html = document.documentElement;
+          var prev = html.style.scrollBehavior;
+          html.style.scrollBehavior = 'auto';
+          target.scrollIntoView();
+          html.style.scrollBehavior = prev;
+          if (target.classList.contains('card')) {
+            target.classList.add('is-visible', 'is-focus');
+          }
+        }
+      }
+
+      // The address bar follows the section being read, so it can be copied as is.
+      if (!('IntersectionObserver' in window) || !history.replaceState) return;
+      var current = location.pathname;
+      var setPath = function (p) {
+        if (p === current) return;
+        if (p !== '/' && current.indexOf(p + '/') === 0) return; // still in that section
+        current = p;
+        history.replaceState(null, '', p);
+      };
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          setPath(PATHS[e.target.id] || '/');
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      ['top', 'services', 'work', 'governance', 'experience', 'writing', 'contact'].forEach(function (id) {
+        var el = id === 'top' ? document.querySelector('.hero') : document.getElementById(id);
+        if (el) io.observe(el);
       });
     })();
   </script>

@@ -4,8 +4,18 @@
 interface Props {
   title: string;
   description: string;
+  /** Path this page is shared as, e.g. "/work". Defaults to the current path. */
+  path?: string;
+  /** Path search engines should index instead, e.g. "/" for section pages. */
+  canonical?: string;
+  /** Link-preview image under public/, e.g. "/og/work.png" (1200x630). */
+  image?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, path = Astro.url.pathname, canonical, image = "/og/home.png" } = Astro.props;
+const site = Astro.site ?? new URL("https://www.nganso.com");
+const shareUrl = new URL(path, site).href;
+const canonicalUrl = new URL(canonical ?? path, site).href;
+const imageUrl = new URL(image, site).href;
 ---
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,6 +36,22 @@ const { title, description } = Astro.props;
 <meta name="description" content={description} />
 <!-- Keep images out of image search (see public/robots.txt) -->
 <meta name="robots" content="noimageindex" />
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- Link previews (LinkedIn, Slack, iMessage…) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Gustave Nganso" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={shareUrl} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
