@@ -1,0 +1,11 @@
+---
+// The AI readiness check in French and German: /fr/readiness, /de/readiness.
+import Readiness from "../../components/Readiness.astro";
+import type { Lang } from "../../i18n/home";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "fr" } }, { params: { lang: "de" } }];
+}
+const { lang } = Astro.params as { lang: Lang };
+---
+<Readiness lang={lang} />

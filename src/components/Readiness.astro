@@ -16,15 +16,34 @@
 // CONTENT IS A DRAFT for Gustave to review: questions, weights, thresholds
 // and advice are in the QUESTIONS / FIXES / STEPS tables below.
 import "../styles/site.css";
-import SiteHead from "../components/SiteHead.astro";
+import SiteHead from "./SiteHead.astro";
+import { LANGS, LANG_NAMES, prefix, type Lang } from "../i18n/home";
+import { en } from "../i18n/readiness";
+import { fr } from "../i18n/readiness.fr";
+import { de } from "../i18n/readiness.de";
+
+interface Props { lang?: Lang }
+const { lang = "en" } = Astro.props;
+const c = { en, fr, de }[lang];
+const p = prefix(lang);
+const altPath = (l: Lang) => prefix(l) + "/readiness";
+// What the script needs: the tables, the UI strings, and where this page lives.
+const scriptCopy = {
+  lang, path: p + "/readiness",
+  js: c.js, areas: c.areas, verdicts: c.verdicts, kinds: c.kinds, steps: c.steps, fixes: c.fixes, questions: c.questions,
+};
+const ogImage = "/og/" + (lang === "en" ? "" : lang + "/") + "readiness.png";
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <SiteHead
-    title="AI readiness check · Gustave Nganso"
-    description="Fifteen questions about your use case, data, governance, team and measurement. An honest read on whether your company is ready for AI in production, and what to fix first."
-    image="/og/readiness.png"
+    title={c.meta.title}
+    description={c.meta.description}
+    lang={lang}
+    path={p + "/readiness"}
+    image={ogImage}
+    alternates={LANGS.map((l) => ({ lang: l, path: altPath(l) }))}
   />
   <style is:global>
     .tool { max-width: 820px; margin: 0 auto; padding: 72px var(--pad) 110px; }
@@ -132,14 +151,21 @@ import SiteHead from "../components/SiteHead.astro";
     }
   </style>
 </head>
-<body>
+<body data-copy={JSON.stringify(scriptCopy)}>
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="nav-name" href="/">Gustave Nganso</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="nav-hide" href="/#work">Work</a>
-        <a class="nav-hide" href="/#writing">Writing</a>
-        <a class="nav-cta" href="/#contact">Get in touch</a>
+      <a class="nav-name" href={p + "/"}>Gustave Nganso</a>
+      <nav class="nav-links" aria-label={c.nav.primary}>
+        <a class="nav-hide" href={p + "/#work"}>{c.nav.work}</a>
+        <a class="nav-hide" href={p + "/#writing"}>{c.nav.writing}</a>
+        <span class="lang-switch" role="group" aria-label={c.nav.language}>
+          {LANGS.map((l) => (
+            l === lang
+              ? <span class="lang is-current" aria-current="true" title={LANG_NAMES[l]}>{l.toUpperCase()}</span>
+              : <a class="lang" href={altPath(l)} hreflang={l} lang={l} title={LANG_NAMES[l]}>{l.toUpperCase()}</a>
+          ))}
+        </span>
+        <a class="nav-cta" href={p + "/#contact"}>{c.nav.cta}</a>
       </nav>
     </div>
   </header>
@@ -147,27 +173,19 @@ import SiteHead from "../components/SiteHead.astro";
   <main class="tool" id="tool">
     <!-- Intro -->
     <section class="screen" id="step-intro" aria-labelledby="intro-title">
-      <p class="eyebrow">Free · 15 questions · about 5 minutes</p>
-      <h1 id="intro-title">Is your company ready for AI in production?</h1>
-      <p class="lead">
-        The questions I ask in a first meeting, before anyone writes code.
-        You get a score for each area, the three things to fix first, and a
-        suggested first step. &ldquo;I don&rsquo;t know&rdquo; is always an
-        answer &mdash; and a useful one.
-      </p>
-      <ul class="areas-list" aria-label="Areas covered">
-        <li>Use case</li><li>Data</li><li>Governance</li><li>Team</li><li>Measurement</li>
+      <p class="eyebrow">{c.intro.eyebrow}</p>
+      <h1 id="intro-title" set:html={c.intro.title}></h1>
+      <p class="lead" set:html={c.intro.lead}></p>
+      <ul class="areas-list" aria-label={c.intro.areasAria}>
+        <li>{c.areas.usecase}</li><li>{c.areas.data}</li><li>{c.areas.governance}</li><li>{c.areas.team}</li><li>{c.areas.measurement}</li>
       </ul>
       <p class="last-time" id="last-time" hidden></p>
       <div class="actions">
-        <button class="btn btn-primary" id="start" type="button" hidden>Start the check &rarr;</button>
-        <button class="btn btn-ghost" id="see-last" type="button" hidden>See my last result</button>
-        <noscript><a class="btn btn-primary" href="/#contact">The check needs JavaScript &mdash; or just tell me about your project &rarr;</a></noscript>
+        <button class="btn btn-primary" id="start" type="button" hidden set:html={c.intro.start}></button>
+        <button class="btn btn-ghost" id="see-last" type="button" hidden>{c.intro.seeLast}</button>
+        <noscript><a class="btn btn-primary" href={p + "/#contact"} set:html={c.intro.noscript}></a></noscript>
       </div>
-      <p class="fine">
-        Nothing is sent anywhere. Your answers stay in this browser, so you
-        can come back and compare.
-      </p>
+      <p class="fine">{c.intro.fine}</p>
     </section>
 
     <!-- Question -->
@@ -177,61 +195,59 @@ import SiteHead from "../components/SiteHead.astro";
       <h2 id="q-text" tabindex="-1"></h2>
       <p class="why" id="q-why"></p>
       <div class="options" id="q-options" role="group" aria-labelledby="q-text"></div>
-      <p class="hint">Tip: press the number keys to answer.</p>
+      <p class="hint">{c.question.hint}</p>
       <div class="q-nav">
-        <button class="btn btn-quiet" id="back" type="button">&larr; Back</button>
+        <button class="btn btn-quiet" id="back" type="button" set:html={c.question.back}></button>
       </div>
     </section>
 
     <!-- Result -->
     <section class="screen" id="step-result" hidden aria-labelledby="r-verdict">
-      <p class="shared-note" id="shared-note" hidden>You&rsquo;re viewing a shared result. <a href="/readiness">Take the check yourself &rarr;</a></p>
+      <p class="shared-note" id="shared-note" hidden><Fragment set:html={c.result.shared} /> <a href={p + "/readiness"} set:html={c.result.takeYourself}></a></p>
       <div class="result-top">
         <div>
-          <p class="eyebrow">Your result</p>
+          <p class="eyebrow">{c.result.eyebrow}</p>
           <h1 id="r-verdict" tabindex="-1"></h1>
         </div>
         <div class="score">
           <span class="num" id="r-score"></span>
-          <span class="of">out of 100</span><br />
+          <span class="of">{c.result.outOf}</span><br />
           <span class="delta" id="r-delta" hidden></span>
         </div>
       </div>
       <p class="verdict-text" id="r-text"></p>
 
       <div class="block">
-        <p class="block-title">By area</p>
+        <p class="block-title">{c.result.byArea}</p>
         <div class="areas" id="r-areas"></div>
-        <p class="bar-legend" id="r-legend" hidden>The thin mark shows your last result.</p>
+        <p class="bar-legend" id="r-legend" hidden>{c.result.legend}</p>
       </div>
 
       <div class="block">
-        <p class="block-title">Fix these first</p>
+        <p class="block-title">{c.result.fixFirst}</p>
         <ol class="fixes" id="r-fixes"></ol>
         <p class="unknowns" id="r-unknowns" hidden></p>
       </div>
 
       <div class="block next">
-        <p class="eyebrow">Suggested first step</p>
+        <p class="eyebrow">{c.result.firstStep}</p>
         <h3 id="r-step-title"></h3>
         <p id="r-step-text"></p>
         <div class="actions">
-          <a class="btn btn-light" id="talk" href="/#contact">Talk this through with me &rarr;</a>
+          <a class="btn btn-light" id="talk" href={p + "/#contact"} set:html={c.result.talk}></a>
         </div>
       </div>
 
       <div class="actions no-print">
-        <button class="btn btn-ghost" id="share" type="button">Copy a link to this result</button>
-        <button class="btn btn-ghost" id="print" type="button">Print or save as PDF</button>
-        <button class="btn btn-quiet" id="restart" type="button">Retake the check</button>
+        <button class="btn btn-ghost" id="share" type="button">{c.result.share}</button>
+        <button class="btn btn-ghost" id="print" type="button">{c.result.print}</button>
+        <button class="btn btn-quiet" id="restart" type="button">{c.result.restart}</button>
       </div>
       <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
 
       <p class="fine">
-        A rough guide from fifteen answers, not an audit. The link carries your
-        answers in the address itself; it is never sent to this site.
-        Results are saved in this browser so you can compare next time.
-        <button type="button" id="forget">Forget my saved results</button>
+        {c.result.fine}
+        <button type="button" id="forget">{c.result.forget}</button>
       </p>
     </section>
   </main>
@@ -242,91 +258,18 @@ import SiteHead from "../components/SiteHead.astro";
       // Content. Scores: 2 good, 1 partial, 0 weak; null = "I don't know".
       // `fix` names an entry in FIXES, added when that answer is chosen.
       // ------------------------------------------------------------------
-      var UNKNOWN = 'I don’t know';
-      var QUESTIONS = [
-        { id: 'sector', area: 'Context', context: true,
-          text: 'What kind of organization are you?',
-          why: 'Regulated industries can absolutely ship AI, but the governance bar is higher. It changes what “ready” means.',
-          options: [['Financial services or insurance', 'regulated'], ['Health or life sciences', 'regulated'], ['Government or public sector', 'regulated'], ['Something else', 'other']] },
-        { id: 'kind', area: 'Context', context: true,
-          text: 'What kind of AI work are you thinking about?',
-          why: 'Answering from documents, automating a workflow and building AI into a product fail in different ways.',
-          options: [['Answering questions from our documents', 'docs'], ['Automating a workflow: email, forms, documents', 'workflow'], ['An AI feature inside our product', 'product'], ['Not sure yet', 'unsure']] },
-
-        { id: 'job', area: 'Use case', text: 'What should AI do first?',
-          why: 'Projects with one named job ship. Projects that start as an “AI strategy” usually stall after the demo.',
-          options: [['One specific job, written down', 2], ['A shortlist, nothing picked yet', 1, 'pick'], ['We just know we should be using AI', 0, 'pick']] },
-        { id: 'metric', area: 'Use case', text: 'How will you know it worked?',
-          why: 'If no number moves, nobody can defend the budget next year, however good the demo looked.',
-          options: [['A number we already track would move', 2], ['We have a rough idea', 1, 'metric'], ['We would know it when we see it', 0, 'metric']] },
-        { id: 'volume', area: 'Use case', text: 'How often does that job happen today?',
-          why: 'AI pays off on work that repeats. A job done twice a month rarely justifies a build.',
-          options: [['Many times a day, across a team', 2], ['Weekly, or by a few people', 1], ['Rarely', 0, 'volume']] },
-
-        { id: 'where', area: 'Data', text: 'Where does the content it needs live?',
-          why: 'Most of an AI project’s time goes into getting at the content, not the model.',
-          options: [['In a few systems we know', 2], ['Spread across drives, wikis and inboxes', 1, 'where'], ['Mostly in people’s heads', 0, 'where']] },
-        { id: 'quality', area: 'Data', text: 'How current and trustworthy is that content?',
-          why: 'An assistant repeats whatever it reads. Stale or contradictory documents become confident wrong answers.',
-          options: [['Maintained, and someone owns it', 2], ['Mostly fine, some of it is stale', 1, 'quality'], ['Outdated or contradictory', 0, 'quality']] },
-        { id: 'access', area: 'Data', text: 'Who is allowed to see what?',
-          why: 'Permissions have to be enforced before anything reaches a model, or the assistant becomes a way around them.',
-          options: [['Permissions are defined and enforced', 2], ['Defined, but loosely enforced', 1, 'access'], ['Nobody is quite sure', 0, 'access']] },
-
-        { id: 'policy', area: 'Governance', text: 'Has security looked at AI tools yet?',
-          why: 'Security found at the end means rework and re-approval. Found at the start, it shapes the design.',
-          options: [['Yes, there is a policy', 2], ['The conversation has started', 1, 'policy'], ['Not yet', 0, 'policy']] },
-        { id: 'provider', area: 'Governance', text: 'Can your data go to an outside model provider?',
-          why: 'This decides which models and which cloud you can use. “Only inside our own cloud” is a fine answer; not knowing isn’t.',
-          options: [['We know: yes, or only inside our own cloud', 2], ['We would need to check', 1, 'provider'], ['No one has asked', 0, 'provider']] },
-        { id: 'risk', area: 'Governance', text: 'If it gives a wrong answer, what happens?',
-          why: 'Every AI system is wrong sometimes. What matters is whether the mistake is cheap, caught, or neither.',
-          options: [['Annoying, and easy to spot', 2], ['Costly, but a person reviews it first', 2], ['Costly, and nobody would check', 0, 'risk']] },
-
-        { id: 'owner', area: 'Team', text: 'Who owns this internally?',
-          why: 'Projects without an owner with real time for it stall the week after the demo.',
-          options: [['A named person with time for it', 2], ['Someone, on the side of their job', 1, 'owner'], ['No one yet', 0, 'owner']] },
-        { id: 'run', area: 'Team', text: 'Who runs it after launch?',
-          why: 'AI systems need care after launch: content changes, models change, people find new ways to use them.',
-          options: [['Our engineering team', 2], ['IT, with some help', 1, 'run'], ['We have not thought about it', 0, 'run']] },
-        { id: 'sponsor', area: 'Team', text: 'Is there a sponsor and a budget?',
-          why: 'A sponsor gets decisions made. Without one, a good pilot waits months for the next step.',
-          options: [['An executive sponsor and an approved budget', 2], ['A sponsor, but no budget yet', 1, 'sponsor'], ['Neither yet', 0, 'sponsor']] },
-
-        { id: 'eval', area: 'Measurement', text: 'Could you collect 50 real cases with the right answers?',
-          why: 'That set is how you tell a better release from a worse one. Without it, “it feels better” decides.',
-          options: [['Yes, within a week', 2], ['With some effort', 1, 'eval'], ['No idea where to start', 0, 'eval']] }
-      ];
-
-      var AREAS = ['Use case', 'Data', 'Governance', 'Team', 'Measurement'];
-
-      // Fixes: priority (higher first), title, detail.
-      var FIXES = {
-        pick: [9, 'Pick one job', 'Write down one task, who does it today and how often. A narrow first project beats a broad AI strategy.'],
-        metric: [8, 'Name the number it should move', 'Time per case, response time, error rate, volume handled. Measure it now, before anything is built, so you have a baseline.'],
-        volume: [5, 'Check the job is worth automating', 'If it happens rarely, look for a more frequent job nearby, or keep it manual.'],
-        where: [8, 'Map where the content lives', 'List the systems, who owns each, and how to get at them. This is usually the longest part of the project.'],
-        quality: [7, 'Clean up the source content', 'Pick the documents the assistant may use, retire stale ones and name an owner for each. The answers will only be as good as these.'],
-        access: [9, 'Settle who can see what', 'Agree the permission rules and enforce them at retrieval, before anything reaches a model.'],
-        policy: [7, 'Bring security in now', 'Share the use case with InfoSec early, so the design fits your policy instead of being re-approved later.'],
-        provider: [8, 'Decide where your data may go', 'Outside provider under an enterprise agreement, or models inside your own cloud. Both work; not deciding stalls everything.'],
-        risk: [10, 'Put a person in the loop', 'Where a wrong answer is costly, have someone review the output before it is used, at least until the evaluation results justify less.'],
-        owner: [8, 'Name an owner with real time', 'One person who decides, unblocks and answers for the result.'],
-        run: [6, 'Decide who runs it after launch', 'Plan for monitoring, content updates and model changes from day one, or plan a proper handover.'],
-        sponsor: [6, 'Get a sponsor and a budget', 'A small pilot needs little money but someone senior who will act on the result.'],
-        eval: [7, 'Build a small evaluation set', 'Collect real cases with known right answers. It is how every later change gets judged.'],
-        regulated: [9, 'Raise the governance bar for your sector', 'In a regulated industry, settle data residency, audit logging and review before the pilot, not after.']
+      var C = JSON.parse(document.body.getAttribute('data-copy'));
+      var J = C.js;
+      var UNKNOWN = J.unknown;
+      var QUESTIONS = C.questions;
+      var AREAS = ['usecase', 'data', 'governance', 'team', 'measurement'];
+      var FIXES = C.fixes;
+      var KIND_NAMES = C.kinds;
+      var STEPS = C.steps;
+      var fmt = function (str, vals) {
+        return str.replace(/\{(\w+)\}/g, function (m, k) { return vals[k] !== undefined ? vals[k] : m; });
       };
-
-      var KIND_NAMES = { docs: 'document set', workflow: 'workflow', product: 'product feature', unsure: 'use case' };
-      var STEPS = {
-        notyet: ['An AI opportunity audit',
-          'Before building anything: find the one job worth doing, what blocks it, and whether to skip AI for now. You get a ranked shortlist and an honest answer.'],
-        pilot: ['A small, measured pilot',
-          'One {kind}, one owner, an evaluation set from day one, and a clear number to move, while the gaps above get fixed in parallel.'],
-        build: ['A production build',
-          'You have the basics most companies lack. Scope one {kind}, build it to run in your stack with evals and monitoring from the start, and hand it over to your team.']
-      };
+      var date = function (t, opts) { return new Date(t).toLocaleDateString(C.lang, opts); };
 
       // ------------------------------------------------------------------
       var STORE = 'nganso-readiness-v2';
@@ -393,14 +336,14 @@ import SiteHead from "../components/SiteHead.astro";
         AREAS.forEach(function (x) { got += areas[x].got; max += areas[x].max; });
         var pct = Math.round((got / max) * 100);
 
-        var gov = areas['Governance'];
+        var gov = areas.governance;
         var govPct = gov.got / gov.max;
         if (ctx.sector === 'regulated' && govPct < 1) fixes.regulated = true;
 
         var level = pct >= 75 ? 'build' : pct >= 45 ? 'pilot' : 'notyet';
         // Gates: some gaps cap the verdict whatever the total.
         if (level === 'build' && (fixes.risk || fixes.access || fixes.pick || (ctx.sector === 'regulated' && govPct < 0.75))) level = 'pilot';
-        if (level !== 'notyet' && fixes.pick && fixes.metric && areas['Use case'].got <= 1) level = 'notyet';
+        if (level !== 'notyet' && fixes.pick && fixes.metric && areas.usecase.got <= 1) level = 'notyet';
 
         var fixList = Object.keys(fixes).map(function (k) { return FIXES[k]; })
           .sort(function (x, y) { return y[0] - x[0]; }).slice(0, 3);
@@ -409,11 +352,11 @@ import SiteHead from "../components/SiteHead.astro";
       }
 
       function areaLabel(ar) {
-        if (ar.unknown * 2 >= ar.n) return ['Unknown', 'is-unknown'];
+        if (ar.unknown * 2 >= ar.n) return [J.labels.unknown, 'is-unknown'];
         var r = ar.got / ar.max;
-        if (r >= 0.75) return ['Ready', 'is-ready'];
-        if (r >= 0.4) return ['Needs work', ''];
-        return ['Gap', 'is-gap'];
+        if (r >= 0.75) return [J.labels.ready, 'is-ready'];
+        if (r >= 0.4) return [J.labels.needsWork, ''];
+        return [J.labels.gap, 'is-gap'];
       }
 
       // ---------- rendering ----------
@@ -421,19 +364,18 @@ import SiteHead from "../components/SiteHead.astro";
         var h = loadHistory();
         var last = h[h.length - 1];
         if (last) {
-          var d = new Date(last.t);
-          $('last-time').textContent = 'Last time (' + d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + ') you scored ' + last.pct + ' out of 100. Retake it to see what changed.';
+          $('last-time').textContent = fmt(J.lastTime, { date: date(last.t, { month: 'long', day: 'numeric', year: 'numeric' }), pct: last.pct });
           $('last-time').hidden = false;
           $('see-last').hidden = false;
-          $('start').textContent = 'Retake the check →';
+          $('start').textContent = J.retake;
         }
         show('intro');
       }
 
       function renderQuestion() {
         var q = QUESTIONS[step - 1];
-        $('q-area').textContent = q.area;
-        $('q-count').textContent = step + ' of ' + N;
+        $('q-area').textContent = C.areas[q.area];
+        $('q-count').textContent = fmt(J.count, { n: step, total: N });
         $('q-bar').style.width = Math.round(((step - 1) / N) * 100) + '%';
         $('q-text').textContent = q.text;
         $('q-why').textContent = q.why;
@@ -475,11 +417,7 @@ import SiteHead from "../components/SiteHead.astro";
         for (var i = past.length - 1; i >= 0; i--) { if (past[i].code !== code) { prev = past[i]; break; } }
         if (fromShare) prev = null;
 
-        var verdicts = {
-          build: ['Ready to build.', 'You have the basics most companies are missing. The work now is scoping one thing well and building it to last.'],
-          pilot: ['Start with a pilot.', 'There is a real opportunity, but the gaps below would sink a big project. Run something small and measured while you close them.'],
-          notyet: ['Not yet — and that is useful to know.', 'Building now would mostly produce a demo. Fix the basics below first; it is far cheaper than a stalled project.']
-        };
+        var verdicts = C.verdicts;
         $('r-verdict').textContent = verdicts[r.level][0];
         $('r-text').textContent = verdicts[r.level][1];
         $('r-score').textContent = r.pct;
@@ -488,7 +426,7 @@ import SiteHead from "../components/SiteHead.astro";
         if (prev) {
           var dlt = r.pct - prev.pct;
           delta.hidden = false;
-          delta.textContent = (dlt >= 0 ? '+' : '−') + Math.abs(dlt) + ' since ' + new Date(prev.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          delta.textContent = (dlt >= 0 ? '+' : '−') + Math.abs(dlt) + ' ' + fmt(J.since, { date: date(prev.t, { month: 'short', day: 'numeric' }) });
           delta.classList.toggle('is-down', dlt < 0);
         } else { delta.hidden = true; }
 
@@ -501,13 +439,13 @@ import SiteHead from "../components/SiteHead.astro";
           var row = document.createElement('div');
           var head = document.createElement('div');
           head.className = 'area-head';
-          var n = document.createElement('strong'); n.textContent = name;
+          var n = document.createElement('strong'); n.textContent = C.areas[name];
           var l = document.createElement('span'); l.className = 'label ' + lab[1]; l.textContent = lab[0];
           head.appendChild(n); head.appendChild(l);
           var bar = document.createElement('div');
           bar.className = 'bar';
           bar.setAttribute('role', 'img');
-          bar.setAttribute('aria-label', name + ': ' + ar.got + ' of ' + ar.max + ' points');
+          bar.setAttribute('aria-label', fmt(J.barAria, { name: C.areas[name], got: ar.got, max: ar.max }));
           var fill = document.createElement('span');
           fill.className = lab[1] === 'is-unknown' ? '' : lab[1];
           bar.appendChild(fill);
@@ -527,7 +465,7 @@ import SiteHead from "../components/SiteHead.astro";
 
         var fx = $('r-fixes');
         fx.textContent = '';
-        var list = r.fixes.length ? r.fixes : [[0, 'Keep the bar where it is', 'No major gaps from your answers. The risk now is scope creep: ship one thing, measure it, then expand.']];
+        var list = r.fixes.length ? r.fixes : [[0, J.noFix[0], J.noFix[1]]];
         list.forEach(function (f) {
           var li = document.createElement('li'); li.className = 'fix';
           var s = document.createElement('strong'); s.textContent = f[1];
@@ -537,11 +475,11 @@ import SiteHead from "../components/SiteHead.astro";
         var un = $('r-unknowns');
         if (r.unknown.length) {
           un.hidden = false;
-          un.textContent = 'You answered “I don’t know” to ' + r.unknown.length + (r.unknown.length === 1 ? ' question' : ' questions') +
-            '. Finding those answers is a cheap first task: ' + r.unknown.map(function (t) { return '“' + t + '”'; }).join(', ');
+          var qlist = r.unknown.map(function (t) { return '“' + t + '”'; }).join(', ');
+          un.textContent = r.unknown.length === 1 ? fmt(J.unknownOne, { list: qlist }) : fmt(J.unknownMany, { n: r.unknown.length, list: qlist });
         } else { un.hidden = true; }
 
-        var kind = KIND_NAMES[r.ctx.kind] || 'use case';
+        var kind = KIND_NAMES[r.ctx.kind] || KIND_NAMES.unsure;
         $('r-step-title').textContent = STEPS[r.level][0];
         $('r-step-text').textContent = STEPS[r.level][1].replace('{kind}', kind);
 
@@ -556,9 +494,9 @@ import SiteHead from "../components/SiteHead.astro";
         }
         try {
           sessionStorage.setItem('nganso-readiness-summary', JSON.stringify({
-            line: 'Readiness check: ' + r.pct + '/100, ' + verdicts[r.level][0].replace(/\.$/, '') + '. ' +
-              AREAS.map(function (x) { return x + ' ' + areaPct[x] + '%'; }).join(', ') + '.',
-            link: location.origin + '/readiness#r=' + code
+            line: fmt(J.summary, { pct: r.pct, verdict: verdicts[r.level][0].replace(/\.$/, ''),
+              areas: AREAS.map(function (x) { return C.areas[x] + ' ' + areaPct[x] + '%'; }).join(', ') }),
+            link: location.origin + C.path + '#r=' + code
           }));
         } catch (e) { /* ignore */ }
 
@@ -593,15 +531,15 @@ import SiteHead from "../components/SiteHead.astro";
       });
       $('print').addEventListener('click', function () { window.print(); });
       $('share').addEventListener('click', function () {
-        var url = location.origin + '/readiness#r=' + encode(answers);
-        var done = function () { $('share-status').textContent = 'Link copied. Anyone with it sees this result.'; };
+        var url = location.origin + C.path + '#r=' + encode(answers);
+        var done = function () { $('share-status').textContent = J.copied; };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(done, function () { $('share-status').textContent = url; });
         } else { $('share-status').textContent = url; }
       });
       $('forget').addEventListener('click', function () {
         try { localStorage.removeItem(STORE); sessionStorage.removeItem('nganso-readiness-summary'); } catch (e) {}
-        $('share-status').textContent = 'Saved results cleared from this browser.';
+        $('share-status').textContent = J.cleared;
         $('r-delta').hidden = true;
       });
 
