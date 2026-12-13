@@ -11,7 +11,7 @@ RAG stands for retrieval-augmented generation. In plain terms: before the AI ans
 Then real users try it on real documents, and it starts to fall apart in ways the demo never showed. None of the problems below are unusual. They just don't fit in a five-minute demo, so nobody shows them to you. This is the list I wish I'd had the first time.
 
 <figure style="margin: 2.4em 0; text-align: center;">
-<svg viewBox="0 0 360 652" role="img" aria-label="A production RAG pipeline. Documents are chunked and embedded into a hybrid vector and keyword index that is kept fresh. Per question, the flow is: question, per-user permission filter, retrieve and re-rank, generate with an LLM, then a cited answer. Evals and monitoring observe the answers." style="width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto;">
+<svg viewBox="0 0 360 652" role="img" aria-label="How a RAG system works in production. Your documents are cut into pieces and put into a search index that is kept up to date. For each question: the question, a permission check for that user, a search that finds and re-sorts passages, the AI writing an answer, then an answer with sources. Tests and monitoring check the answers." style="width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto;">
 <defs>
 <marker id="ah" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="6.2" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#aab0b8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="aha" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="6.2" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#2547f4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
@@ -27,44 +27,44 @@ Then real users try it on real documents, and it starts to fall apart in ways th
 .cxn { stroke: #aab0b8; stroke-width: 1.4; }
 .cxnd { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 3 3; }
 </style>
-<text x="30" y="16" class="lbl">INDEX · built offline, kept fresh</text>
+<text x="30" y="16" class="lbl">PREPARE · done ahead, kept up to date</text>
 <rect class="b" x="30" y="30" width="300" height="46" rx="8"/>
 <text x="180" y="51" text-anchor="middle" class="t">Your documents</text>
-<text x="180" y="67" text-anchor="middle" class="s">the real corpus — messy, duplicated, changing</text>
+<text x="180" y="67" text-anchor="middle" class="s">the real documents — messy, duplicated, changing</text>
 <line class="cxn" x1="180" y1="76" x2="180" y2="96" marker-end="url(#ah)"/>
-<text x="192" y="90" class="lbl">chunk · embed</text>
+<text x="192" y="90" class="lbl">cut · index</text>
 <rect class="b" x="30" y="98" width="300" height="52" rx="8"/>
-<text x="180" y="119" text-anchor="middle" class="t">Vector + keyword index</text>
-<text x="180" y="136" text-anchor="middle" class="s">embeddings for meaning, keywords for exact IDs</text>
-<text x="180" y="168" text-anchor="middle" class="note">kept fresh · re-embed only what changed</text>
+<text x="180" y="119" text-anchor="middle" class="t">Search index</text>
+<text x="180" y="136" text-anchor="middle" class="s">by meaning, plus exact words like IDs</text>
+<text x="180" y="168" text-anchor="middle" class="note">kept up to date · redo only what changed</text>
 <line x1="30" y1="186" x2="330" y2="186" stroke="#e6e8eb" stroke-width="1"/>
-<text x="30" y="202" class="lbl">SERVE · per question, per user</text>
+<text x="30" y="202" class="lbl">ANSWER · for each question and user</text>
 <rect class="b" x="30" y="214" width="300" height="44" rx="8"/>
 <text x="180" y="235" text-anchor="middle" class="t">Question</text>
 <text x="180" y="250" text-anchor="middle" class="s">in the user's own words</text>
 <line class="cxn" x1="180" y1="258" x2="180" y2="276" marker-end="url(#ah)"/>
 <rect class="ba" x="30" y="278" width="300" height="52" rx="8"/>
-<text x="180" y="299" text-anchor="middle" class="ta">Permission filter</text>
-<text x="180" y="316" text-anchor="middle" class="s">filtered to what this user may see, first</text>
+<text x="180" y="299" text-anchor="middle" class="ta">Permission check</text>
+<text x="180" y="316" text-anchor="middle" class="s">only what this user may see, checked first</text>
 <line class="cxn" x1="180" y1="330" x2="180" y2="348" marker-end="url(#ah)"/>
 <rect class="ba" x="30" y="350" width="300" height="52" rx="8"/>
-<text x="180" y="371" text-anchor="middle" class="ta">Retrieve + re-rank</text>
-<text x="180" y="388" text-anchor="middle" class="s">pull broad, then re-rank against the query</text>
+<text x="180" y="371" text-anchor="middle" class="ta">Find + re-sort</text>
+<text x="180" y="388" text-anchor="middle" class="s">search wide, then keep the best matches</text>
 <line class="cxn" x1="180" y1="402" x2="180" y2="420" marker-end="url(#ah)"/>
 <rect class="b" x="30" y="422" width="300" height="44" rx="8"/>
-<text x="180" y="443" text-anchor="middle" class="t">Generate (LLM)</text>
-<text x="180" y="458" text-anchor="middle" class="s">answer only from retrieved context</text>
+<text x="180" y="443" text-anchor="middle" class="t">Write the answer (AI)</text>
+<text x="180" y="458" text-anchor="middle" class="s">using only the passages found</text>
 <line class="cxn" x1="180" y1="466" x2="180" y2="488" marker-end="url(#ah)"/>
 <rect class="ba" x="30" y="490" width="300" height="52" rx="8"/>
-<text x="180" y="511" text-anchor="middle" class="ta">Cited answer</text>
-<text x="180" y="528" text-anchor="middle" class="s">cites sources · declines when retrieval is thin</text>
+<text x="180" y="511" text-anchor="middle" class="ta">Answer with sources</text>
+<text x="180" y="528" text-anchor="middle" class="s">shows sources · says so when it doesn't know</text>
 <line class="cxnd" x1="180" y1="542" x2="180" y2="580" marker-end="url(#aha)"/>
-<text x="192" y="566" class="note">observes</text>
+<text x="192" y="566" class="note">checks</text>
 <rect class="ba" x="30" y="582" width="300" height="48" rx="8"/>
-<text x="180" y="603" text-anchor="middle" class="ta">Evals + monitoring</text>
-<text x="180" y="620" text-anchor="middle" class="s">score vs. a known-good set · watch for drift</text>
+<text x="180" y="603" text-anchor="middle" class="ta">Tests + monitoring</text>
+<text x="180" y="620" text-anchor="middle" class="s">compare to known answers · watch for slips</text>
 </svg>
-<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 16px; max-width: 430px; margin-left: auto; margin-right: auto;">A production RAG pipeline. Highlighted in blue — permission filtering, re-ranking, honest citations, and evals — are the parts a five-minute demo skips, and where most of the real work lives.</figcaption>
+<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 16px; max-width: 430px; margin-left: auto; margin-right: auto;">How a RAG system works in production. The parts in blue — the permission check, re-sorting, showing sources, and tests — are what a five-minute demo skips, and where most of the real work is.</figcaption>
 </figure>
 
 ## The demo is a rigged sample
@@ -82,17 +82,17 @@ The first thing to get wrong is how you cut documents into pieces (people call t
 Search by meaning alone is also weaker than demos suggest. It's good at finding text that means roughly the same thing. It's bad at exact matches: part numbers, error codes, names, dates. What usually works is to run a keyword search alongside the meaning-based search, combine the results, and then have a second model re-sort them by how well each one actually answers the question (this is called re-ranking). Searching wide and then re-ranking improves quality more than switching to a fancier model.
 
 <figure style="margin: 2.4em 0; text-align: center;">
-<svg viewBox="0 0 360 176" role="img" aria-label="Illustrative bar chart: retrieval quality is lowest for vector-only search, higher for hybrid vector-plus-keyword search, and highest for hybrid search followed by re-ranking." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
-<text x="30" y="14" font-family="'Instrument Sans',system-ui,sans-serif" font-size="13" font-weight="600" fill="#101418">Retrieval quality</text>
+<svg viewBox="0 0 360 176" role="img" aria-label="Illustrative bar chart: search quality is lowest when searching by meaning only, higher when adding keyword search, and highest when the results are also re-sorted." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
+<text x="30" y="14" font-family="'Instrument Sans',system-ui,sans-serif" font-size="13" font-weight="600" fill="#101418">Search quality</text>
 <line x1="30" y1="30" x2="30" y2="168" stroke="#e6e8eb" stroke-width="1"/>
-<text x="34" y="42" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" fill="#4a525c">Vector only</text>
+<text x="34" y="42" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" fill="#4a525c">Meaning only</text>
 <rect x="30" y="48" width="120" height="16" rx="2" fill="#d3d7dd"/>
-<text x="34" y="92" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" fill="#4a525c">Hybrid &#8212; vector + keyword</text>
+<text x="34" y="92" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" fill="#4a525c">Meaning + keywords</text>
 <rect x="30" y="98" width="190" height="16" rx="2" fill="#9aa1ab"/>
-<text x="34" y="142" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" font-weight="600" fill="#101418">Hybrid + re-rank</text>
+<text x="34" y="142" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" font-weight="600" fill="#101418">Meaning + keywords + re-sort</text>
 <rect x="30" y="148" width="258" height="16" rx="2" fill="#2547f4"/>
 </svg>
-<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrative &mdash; relative shape, not measured numbers. Hybrid retrieval plus a re-ranker beats reaching for a fancier embedding model.</figcaption>
+<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrative &mdash; the general shape, not measured numbers. Adding keyword search and re-sorting helps more than switching to a fancier model.</figcaption>
 </figure>
 
 ## The documents change the day after
@@ -118,18 +118,18 @@ You need a real test set: questions with known good answers, taken from how peop
 Look up, re-sort, then write the answer: every step costs time and money. The demo doesn't notice because it runs once. A real system runs all day, and users feel every extra second.
 
 <figure style="margin: 2.4em 0; text-align: center;">
-<svg viewBox="0 0 360 96" role="img" aria-label="Illustrative stacked bar showing a request's time split across retrieve, re-rank, and generate, with the generate step the largest share." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
-<text x="30" y="14" font-family="'Instrument Sans',system-ui,sans-serif" font-size="13" font-weight="600" fill="#101418">Where a request spends its time</text>
+<svg viewBox="0 0 360 96" role="img" aria-label="Illustrative bar showing how the waiting time for one question splits between search, re-sort and writing the answer, with writing the answer taking the largest share." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
+<text x="30" y="14" font-family="'Instrument Sans',system-ui,sans-serif" font-size="13" font-weight="600" fill="#101418">Where the waiting time goes</text>
 <rect x="30" y="32" width="54" height="30" fill="#d3d7dd"/>
 <rect x="84" y="32" width="66" height="30" fill="#9aa1ab"/>
 <rect x="150" y="32" width="180" height="30" fill="#2547f4"/>
 <line x1="84" y1="32" x2="84" y2="62" stroke="#ffffff" stroke-width="1.5"/>
 <line x1="150" y1="32" x2="150" y2="62" stroke="#ffffff" stroke-width="1.5"/>
-<text x="57" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">retrieve</text>
-<text x="117" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">re-rank</text>
-<text x="240" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">generate (LLM)</text>
+<text x="57" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">search</text>
+<text x="117" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">re-sort</text>
+<text x="240" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">write answer (AI)</text>
 </svg>
-<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrative &mdash; the generation step usually dominates latency; the exact split varies by setup.</figcaption>
+<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrative &mdash; writing the answer usually takes the most time; the exact split depends on the setup.</figcaption>
 </figure>
 
 These choices shape the product. They aren't something to fix later. How much text can you afford to send per question? Would a smaller model with better lookup be cheaper and good enough? Can you reuse answers to common questions? Decide while you design, not after finance sees the first bill.

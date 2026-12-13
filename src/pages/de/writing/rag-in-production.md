@@ -13,7 +13,7 @@ RAG steht für Retrieval-Augmented Generation. Einfach gesagt: Bevor die KI eine
 Dann probieren echte Nutzer es mit echten Dokumenten aus, und es fällt auseinander. Auf eine Weise, die die Demo nie gezeigt hat. Keines der folgenden Probleme ist ungewöhnlich. Sie passen nur nicht in eine Fünf-Minuten-Demo, also zeigt sie Ihnen niemand. Das ist die Liste, die ich mir beim ersten Mal gewünscht hätte.
 
 <figure style="margin: 2.4em 0; text-align: center;">
-<svg viewBox="0 0 360 652" role="img" aria-label="Eine RAG-Pipeline in Produktion. Dokumente werden in Chunks zerlegt und als Embeddings in einen hybriden Vektor- und Keyword-Index geschrieben, der aktuell gehalten wird. Pro Frage läuft der Ablauf so: Frage, Berechtigungsfilter pro Nutzer, Abruf und Re-Ranking, Generierung mit einem LLM, dann eine Antwort mit Quellen. Evals und Monitoring beobachten die Antworten." style="width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto;">
+<svg viewBox="0 0 360 652" role="img" aria-label="So funktioniert ein RAG-System in Produktion. Ihre Dokumente werden zerlegt und in einen Suchindex gelegt, der aktuell gehalten wird. Für jede Frage: die Frage, eine Berechtigungsprüfung für diesen Nutzer, eine Suche, die Passagen findet und neu sortiert, die KI schreibt eine Antwort, dann eine Antwort mit Quellen. Tests und Monitoring prüfen die Antworten." style="width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto;">
 <defs>
 <marker id="ah" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="6.2" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#aab0b8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="aha" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="6.2" refY="4" orient="auto"><path d="M1,1 L6,4 L1,7" fill="none" stroke="#2547f4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
@@ -29,44 +29,44 @@ Dann probieren echte Nutzer es mit echten Dokumenten aus, und es fällt auseinan
 .cxn { stroke: #aab0b8; stroke-width: 1.4; }
 .cxnd { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 3 3; }
 </style>
-<text x="30" y="16" class="lbl">INDEX · offline gebaut, aktuell</text>
+<text x="30" y="16" class="lbl">VORBEREITUNG · vorab, immer aktuell</text>
 <rect class="b" x="30" y="30" width="300" height="46" rx="8"/>
 <text x="180" y="51" text-anchor="middle" class="t">Ihre Dokumente</text>
-<text x="180" y="67" text-anchor="middle" class="s">der echte Bestand – chaotisch, doppelt, im Wandel</text>
+<text x="180" y="67" text-anchor="middle" class="s">die echten Dokumente – chaotisch, doppelt, im Wandel</text>
 <line class="cxn" x1="180" y1="76" x2="180" y2="96" marker-end="url(#ah)"/>
-<text x="192" y="90" class="lbl">chunken · embedden</text>
+<text x="192" y="90" class="lbl">zerlegen · Index</text>
 <rect class="b" x="30" y="98" width="300" height="52" rx="8"/>
-<text x="180" y="119" text-anchor="middle" class="t">Vektor- + Keyword-Index</text>
-<text x="180" y="136" text-anchor="middle" class="s">Embeddings für Bedeutung, Keywords für exakte IDs</text>
-<text x="180" y="168" text-anchor="middle" class="note">aktuell · nur Geändertes neu embedden</text>
+<text x="180" y="119" text-anchor="middle" class="t">Suchindex</text>
+<text x="180" y="136" text-anchor="middle" class="s">nach Bedeutung, plus exakte Wörter wie IDs</text>
+<text x="180" y="168" text-anchor="middle" class="note">aktuell · nur Geändertes neu verarbeiten</text>
 <line x1="30" y1="186" x2="330" y2="186" stroke="#e6e8eb" stroke-width="1"/>
-<text x="30" y="202" class="lbl">ABFRAGE · pro Frage, pro Nutzer</text>
+<text x="30" y="202" class="lbl">ANTWORT · für jede Frage und jeden Nutzer</text>
 <rect class="b" x="30" y="214" width="300" height="44" rx="8"/>
 <text x="180" y="235" text-anchor="middle" class="t">Frage</text>
 <text x="180" y="250" text-anchor="middle" class="s">in den eigenen Worten des Nutzers</text>
 <line class="cxn" x1="180" y1="258" x2="180" y2="276" marker-end="url(#ah)"/>
 <rect class="ba" x="30" y="278" width="300" height="52" rx="8"/>
-<text x="180" y="299" text-anchor="middle" class="ta">Berechtigungsfilter</text>
-<text x="180" y="316" text-anchor="middle" class="s">zuerst auf das gefiltert, was der Nutzer sehen darf</text>
+<text x="180" y="299" text-anchor="middle" class="ta">Berechtigungsprüfung</text>
+<text x="180" y="316" text-anchor="middle" class="s">nur, was dieser Nutzer sehen darf – zuerst</text>
 <line class="cxn" x1="180" y1="330" x2="180" y2="348" marker-end="url(#ah)"/>
 <rect class="ba" x="30" y="350" width="300" height="52" rx="8"/>
-<text x="180" y="371" text-anchor="middle" class="ta">Abruf + Re-Ranking</text>
-<text x="180" y="388" text-anchor="middle" class="s">breit abrufen, dann gegen die Anfrage re-ranken</text>
+<text x="180" y="371" text-anchor="middle" class="ta">Suchen + Re-Ranking</text>
+<text x="180" y="388" text-anchor="middle" class="s">breit suchen, dann die besten behalten</text>
 <line class="cxn" x1="180" y1="402" x2="180" y2="420" marker-end="url(#ah)"/>
 <rect class="b" x="30" y="422" width="300" height="44" rx="8"/>
-<text x="180" y="443" text-anchor="middle" class="t">Generierung (LLM)</text>
-<text x="180" y="458" text-anchor="middle" class="s">antwortet nur aus abgerufenem Kontext</text>
+<text x="180" y="443" text-anchor="middle" class="t">Antwort schreiben (KI)</text>
+<text x="180" y="458" text-anchor="middle" class="s">nur aus den gefundenen Passagen</text>
 <line class="cxn" x1="180" y1="466" x2="180" y2="488" marker-end="url(#ah)"/>
 <rect class="ba" x="30" y="490" width="300" height="52" rx="8"/>
 <text x="180" y="511" text-anchor="middle" class="ta">Antwort mit Quellen</text>
-<text x="180" y="528" text-anchor="middle" class="s">nennt Quellen · lehnt ab bei dünnem Abruf</text>
+<text x="180" y="528" text-anchor="middle" class="s">nennt Quellen · sagt es, wenn es nichts weiß</text>
 <line class="cxnd" x1="180" y1="542" x2="180" y2="580" marker-end="url(#aha)"/>
-<text x="192" y="566" class="note">beobachtet</text>
+<text x="192" y="566" class="note">prüft</text>
 <rect class="ba" x="30" y="582" width="300" height="48" rx="8"/>
-<text x="180" y="603" text-anchor="middle" class="ta">Evals + Monitoring</text>
-<text x="180" y="620" text-anchor="middle" class="s">gegen geprüftes Set bewerten · Drift beobachten</text>
+<text x="180" y="603" text-anchor="middle" class="ta">Tests + Monitoring</text>
+<text x="180" y="620" text-anchor="middle" class="s">mit bekannten Antworten vergleichen</text>
 </svg>
-<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 16px; max-width: 430px; margin-left: auto; margin-right: auto;">Eine RAG-Pipeline in Produktion. Blau hervorgehoben – Berechtigungsfilter, Re-Ranking, ehrliche Quellenangaben und Evals – sind die Teile, die eine Fünf-Minuten-Demo auslässt und in denen der Großteil der echten Arbeit steckt.</figcaption>
+<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 16px; max-width: 430px; margin-left: auto; margin-right: auto;">So funktioniert ein RAG-System in Produktion. Blau hervorgehoben – Berechtigungsprüfung, Re-Ranking, Quellenangaben und Tests – sind die Teile, die eine Fünf-Minuten-Demo auslässt und in denen der Großteil der echten Arbeit steckt.</figcaption>
 </figure>
 
 ## Die Demo ist eine geschönte Stichprobe
@@ -84,17 +84,17 @@ Das Erste, was schiefgeht: wie Sie Dokumente in Stücke schneiden (man nennt das
 Die Suche nach Bedeutung allein ist außerdem schwächer, als Demos vermuten lassen. Sie findet gut Text, der ungefähr dasselbe bedeutet. Bei exakten Treffern ist sie schlecht: Teilenummern, Fehlercodes, Namen, Daten. Was meistens funktioniert: eine Stichwortsuche neben der Bedeutungssuche laufen lassen und die Ergebnisse zusammenführen. Dann sortiert ein zweites Modell sie neu, je nachdem, wie gut jedes Ergebnis die Frage wirklich beantwortet (das nennt man Re-Ranking). Breit suchen und dann neu sortieren verbessert die Qualität mehr als der Wechsel zu einem schickeren Modell.
 
 <figure style="margin: 2.4em 0; text-align: center;">
-<svg viewBox="0 0 360 176" role="img" aria-label="Illustratives Balkendiagramm: Die Retrieval-Qualität ist bei reiner Vektorsuche am niedrigsten, bei hybrider Suche aus Vektor und Keyword höher und bei hybrider Suche mit anschließendem Re-Ranking am höchsten." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
-<text x="30" y="14" font-family="'Instrument Sans',system-ui,sans-serif" font-size="13" font-weight="600" fill="#101418">Retrieval-Qualität</text>
+<svg viewBox="0 0 360 176" role="img" aria-label="Illustratives Balkendiagramm: Die Suchqualität ist bei Suche nur nach Bedeutung am niedrigsten, mit zusätzlicher Stichwortsuche höher und am höchsten, wenn die Treffer zusätzlich neu sortiert werden." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
+<text x="30" y="14" font-family="'Instrument Sans',system-ui,sans-serif" font-size="13" font-weight="600" fill="#101418">Suchqualität</text>
 <line x1="30" y1="30" x2="30" y2="168" stroke="#e6e8eb" stroke-width="1"/>
-<text x="34" y="42" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" fill="#4a525c">Nur Vektor</text>
+<text x="34" y="42" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" fill="#4a525c">Nur Bedeutung</text>
 <rect x="30" y="48" width="120" height="16" rx="2" fill="#d3d7dd"/>
-<text x="34" y="92" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" fill="#4a525c">Hybrid &#8212; Vektor + Keyword</text>
+<text x="34" y="92" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" fill="#4a525c">Bedeutung + Stichworte</text>
 <rect x="30" y="98" width="190" height="16" rx="2" fill="#9aa1ab"/>
-<text x="34" y="142" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" font-weight="600" fill="#101418">Hybrid + Re-Ranking</text>
+<text x="34" y="142" font-family="'Instrument Sans',system-ui,sans-serif" font-size="12" font-weight="600" fill="#101418">Bedeutung + Stichworte + Re-Ranking</text>
 <rect x="30" y="148" width="258" height="16" rx="2" fill="#2547f4"/>
 </svg>
-<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrativ &mdash; relative Form, keine gemessenen Werte. Hybrides Retrieval plus Re-Ranker schlägt den Griff zu einem schickeren Embedding-Modell.</figcaption>
+<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrativ &mdash; die grobe Form, keine gemessenen Werte. Stichwortsuche und Re-Ranking bringen mehr als ein schickeres Modell.</figcaption>
 </figure>
 
 ## Die Dokumente ändern sich am nächsten Tag
@@ -120,18 +120,18 @@ Sie brauchen ein echtes Testset: Fragen mit bekannten guten Antworten, entnommen
 Suchen, neu sortieren, dann die Antwort schreiben: Jeder Schritt kostet Zeit und Geld. Der Demo fällt das nicht auf, weil sie einmal läuft. Ein echtes System läuft den ganzen Tag, und Nutzer spüren jede zusätzliche Sekunde.
 
 <figure style="margin: 2.4em 0; text-align: center;">
-<svg viewBox="0 0 360 96" role="img" aria-label="Illustrativer gestapelter Balken, der zeigt, wie sich die Zeit einer Anfrage auf Abruf, Re-Ranking und Generierung verteilt, wobei die Generierung den größten Anteil hat." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
-<text x="30" y="14" font-family="'Instrument Sans',system-ui,sans-serif" font-size="13" font-weight="600" fill="#101418">Wo eine Anfrage ihre Zeit verbringt</text>
+<svg viewBox="0 0 360 96" role="img" aria-label="Illustrativer Balken, der zeigt, wie sich die Wartezeit für eine Frage auf Suche, Re-Ranking und das Schreiben der Antwort verteilt, wobei das Schreiben den größten Anteil hat." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
+<text x="30" y="14" font-family="'Instrument Sans',system-ui,sans-serif" font-size="13" font-weight="600" fill="#101418">Wohin die Wartezeit geht</text>
 <rect x="30" y="32" width="54" height="30" fill="#d3d7dd"/>
 <rect x="84" y="32" width="66" height="30" fill="#9aa1ab"/>
 <rect x="150" y="32" width="180" height="30" fill="#2547f4"/>
 <line x1="84" y1="32" x2="84" y2="62" stroke="#ffffff" stroke-width="1.5"/>
 <line x1="150" y1="32" x2="150" y2="62" stroke="#ffffff" stroke-width="1.5"/>
-<text x="57" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">Abruf</text>
+<text x="57" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">Suche</text>
 <text x="117" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">Re-Rank</text>
-<text x="240" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">Generierung (LLM)</text>
+<text x="240" y="80" text-anchor="middle" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#4a525c">Antwort (KI)</text>
 </svg>
-<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrativ &mdash; der Generierungsschritt dominiert meist die Latenz; die genaue Aufteilung hängt vom Setup ab.</figcaption>
+<figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrativ &mdash; das Schreiben der Antwort dauert meist am längsten; die genaue Aufteilung hängt vom Setup ab.</figcaption>
 </figure>
 
 Diese Entscheidungen prägen das Produkt. Man repariert sie nicht später. Wie viel Text können Sie sich pro Frage leisten? Wäre ein kleineres Modell mit besserer Suche günstiger und gut genug? Können Sie Antworten auf häufige Fragen wiederverwenden? Entscheiden Sie das beim Entwurf, nicht erst, wenn die Finanzabteilung die erste Rechnung sieht.
