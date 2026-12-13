@@ -277,10 +277,8 @@ Details worth knowing:
 
 ## 7. Open TODOs / next steps
 
-Ranked by value. The top two need something only Gustave can provide.
+Ranked by value. The top one needs something only Gustave can provide.
 
-- [ ] **Headshot.** The biggest remaining trust gap — the site is faceless, and
-  the pitch is "let a person into your team." Add a real photo to the hero.
 - [ ] **Real outcome numbers** (Olotalk / BMO / RBC). Unlocks honest stat blocks
   or charts on the homepage case studies — the highest-selling spot. Needed
   before any homepage results visual.
@@ -290,6 +288,9 @@ Ranked by value. The top two need something only Gustave can provide.
   for an enterprise pitch. Consider an enterprise-scale framing.
 - [ ] **Strengthen the "work with my team" model** for enterprise (accountability,
   staffing a senior pod) — currently thin.
+- [ ] **Optional: headshot.** Decided 2026-12-13 to leave it off for now —
+  buyers see the photo on LinkedIn, and the hero links there ("See who you'd
+  be working with"). Add one only from an original file Gustave supplies.
 - [ ] **Optional:** a tasteful tech-stack strip (AWS · Azure · Qdrant ·
   Kubernetes · Next.js).
 - [ ] **Verify the governance promises** are all deliverable (see §3).
