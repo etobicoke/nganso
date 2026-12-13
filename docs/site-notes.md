@@ -341,4 +341,6 @@ AI is "IA" in French and "KI" in German.
 - Every page has an EN/FR/DE switcher to the same page and hreflang links.
 - Preview images per language: `public/og/fr`, `public/og/de`, made by
   `scripts/make-og-images.sh` (keep each line under ~27 characters).
-- The resume PDF and `/card` are English only.
+- `/card` has `/fr/card` and `/de/card`; their website QR opens the card in
+  the same language. The home-screen manifest and offline QR images stay
+  English. The resume PDF is English only.

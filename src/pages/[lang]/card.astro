@@ -1,0 +1,11 @@
+---
+// /fr/card and /de/card: the business card in French and German.
+import Card from "../../components/Card.astro";
+import type { Lang } from "../../i18n/home";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "fr" } }, { params: { lang: "de" } }];
+}
+const { lang } = Astro.params as { lang: Lang };
+---
+<Card lang={lang} />
