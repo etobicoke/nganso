@@ -324,3 +324,21 @@ Deploy tooling lives in `deploy.sh` / `deploy/` with `.deploy.env.example` as th
 config template. `./deploy.sh` builds and rsyncs `dist/` to the shared Linode,
 where a Caddy container serves it; `deploy/README.md` describes the full
 production setup. First deployed this way on 2026-10-06.
+
+### Languages
+
+The site is in English (root), French (`/fr/…`) and German (`/de/…`).
+French is neutral international French with « vous »; German uses « Sie ».
+AI is "IA" in French and "KI" in German.
+
+- Homepage, section and project copy: `src/i18n/home.ts` (one object per
+  language, same keys). Readiness check: `src/i18n/readiness*.ts`; scores,
+  option order and fix keys must stay identical across languages, because
+  shared links and saved results encode answers by position.
+- Writing: translated posts live in `src/pages/fr/writing` and
+  `src/pages/de/writing`, keep the English slug, and set `lang` and `slug`
+  in frontmatter. Interface text is in `src/i18n/writing.ts`.
+- Every page has an EN/FR/DE switcher to the same page and hreflang links.
+- Preview images per language: `public/og/fr`, `public/og/de`, made by
+  `scripts/make-og-images.sh` (keep each line under ~27 characters).
+- The resume PDF and `/card` are English only.
