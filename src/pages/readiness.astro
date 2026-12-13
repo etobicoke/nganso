@@ -1,0 +1,228 @@
+---
+// AI readiness check — eight questions, scored in the browser. Nothing is
+// stored or sent. The scoring and advice are a first draft to tune; see
+// docs/site-notes.md. Questions and results are rendered from the QS list in
+// the script below; the no-JS fallback is the intro plus a contact link.
+import "../styles/site.css";
+import SiteHead from "../components/SiteHead.astro";
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <SiteHead
+    title="AI readiness check · Gustave Nganso"
+    description="Eight questions about your use case, data, governance and team. An honest read on whether your company is ready for AI in production, and what to fix first."
+  />
+  <style is:global>
+    .tool { max-width: 820px; margin: 0 auto; padding: 80px var(--pad) 110px; }
+    .eyebrow { margin: 0 0 18px; font-family: var(--mono); font-size: var(--fs-meta); color: var(--accent); }
+    .tool h1 { margin: 0; font-size: clamp(42px, 7vw, 72px); line-height: 1; letter-spacing: -0.04em; }
+    .tool h2 { margin: 0 0 32px; font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; }
+    .intro-text { margin: 28px 0 0; font-size: clamp(19px, 2.3vw, 21px); line-height: 1.55; color: var(--gray); }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+    .progress-head { display: flex; justify-content: space-between; gap: 16px; font-family: var(--mono); font-size: var(--fs-meta); }
+    .progress-head .area { color: var(--accent); }
+    .progress-head .count { color: var(--gray); }
+    .progress { height: 6px; background: var(--hairline); border-radius: 3px; margin: 16px 0 52px; }
+    .progress > span { display: block; height: 6px; background: var(--accent); border-radius: 3px; transition: width 0.35s ease; }
+    .options { display: grid; gap: 14px; }
+    .opt {
+      width: 100%; text-align: left; font: inherit; font-size: 19px; color: var(--ink);
+      background: #fff; border: 1.5px solid #d5d9df; border-radius: 16px;
+      padding: 20px 24px; cursor: pointer; min-height: 48px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt:hover { border-color: var(--accent); }
+    .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .verdict-text { margin: 24px 0 44px; font-size: clamp(19px, 2.3vw, 21px); line-height: 1.5; color: var(--gray); }
+    .areas { border: 1px solid var(--hairline); border-radius: var(--radius); padding: 32px; display: grid; gap: 22px; }
+    .area-head { display: flex; justify-content: space-between; gap: 16px; font-size: 18px; }
+    .area-head strong { font-weight: 600; }
+    .area-head .label { font-family: var(--mono); font-size: 15px; color: var(--accent); }
+    .area-head .label.is-gap { color: var(--warn); }
+    .bar { height: 10px; background: #eef0f3; border-radius: 5px; margin-top: 8px; }
+    .bar > span { display: block; height: 10px; border-radius: 5px; background: #7b93ff; }
+    .bar > span.is-ready { background: var(--accent); }
+    .bar > span.is-gap { background: #d9822b; }
+    .advice { margin-top: 28px; background: var(--dark); color: #fff; border-radius: var(--radius); padding: 32px; }
+    .advice .eyebrow { color: var(--on-dark-accent); margin-bottom: 12px; }
+    .advice p.text { margin: 0; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.45; }
+    .fine { margin: 28px 0 0; font-size: 15px; line-height: 1.55; color: var(--gray); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="nav-name" href="/">Gustave Nganso</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-hide" href="/#work">Work</a>
+        <a class="nav-hide" href="/#writing">Writing</a>
+        <a class="nav-cta" href="/#contact">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="tool" id="tool">
+    <!-- Intro -->
+    <section id="step-intro" aria-labelledby="intro-title">
+      <p class="eyebrow">Free · 8 questions · about 4 minutes</p>
+      <h1 id="intro-title">Is your company ready for AI in production?</h1>
+      <p class="intro-text">
+        Answer honestly about your use case, your data, your governance and
+        your team. You get a read on where you stand and the first thing to
+        fix. Nothing is stored or sent anywhere; your answers stay in this
+        browser.
+      </p>
+      <div class="actions">
+        <button class="btn btn-primary" id="start" type="button" hidden>Start the check &rarr;</button>
+        <noscript><a class="btn btn-primary" href="/#contact">The check needs JavaScript &mdash; or just tell me about your project &rarr;</a></noscript>
+      </div>
+    </section>
+
+    <!-- Question -->
+    <section id="step-question" hidden aria-live="polite">
+      <div class="progress-head"><span class="area" id="q-area"></span><span class="count" id="q-count"></span></div>
+      <div class="progress" aria-hidden="true"><span id="q-bar"></span></div>
+      <h2 id="q-text" tabindex="-1"></h2>
+      <div class="options" id="q-options"></div>
+      <div class="actions"><button class="btn btn-quiet" id="back" type="button">&larr; Back</button></div>
+    </section>
+
+    <!-- Result -->
+    <section id="step-result" hidden aria-labelledby="r-verdict">
+      <p class="eyebrow">Your result</p>
+      <h1 id="r-verdict" tabindex="-1"></h1>
+      <p class="verdict-text" id="r-text"></p>
+      <div class="areas" id="r-areas"></div>
+      <div class="advice">
+        <p class="eyebrow" id="r-weakest"></p>
+        <p class="text" id="r-advice"></p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="/#contact">Talk this through with me &rarr;</a>
+        <button class="btn btn-ghost" id="restart" type="button">Retake the check</button>
+      </div>
+      <p class="fine">
+        This is a rough guide from eight answers, not an audit. Things change:
+        come back and retake it after your next planning cycle.
+      </p>
+    </section>
+  </main>
+
+  <script is:inline>
+    (function () {
+      var QS = [
+        { area: 'Use case', text: 'What do you want AI to do first?', options: [['One specific job, written down', 2], ['A few ideas, nothing picked', 1], ['We just know we should be using AI', 0]] },
+        { area: 'Use case', text: 'How would you know it worked?', options: [['A number we already track would move', 2], ['We have a rough idea', 1], ['We would know it when we see it', 0]] },
+        { area: 'Data', text: 'Where does the content it needs live?', options: [['In a few systems we know', 2], ['Spread across drives, wikis and inboxes', 1], ['Mostly in people’s heads', 0]] },
+        { area: 'Data', text: 'Who is allowed to see what?', options: [['Permissions are defined and enforced', 2], ['Defined, loosely enforced', 1], ['Nobody is quite sure', 0]] },
+        { area: 'Governance', text: 'Has security looked at AI tools yet?', options: [['Yes, there is a policy', 2], ['The conversation has started', 1], ['Not yet', 0]] },
+        { area: 'Governance', text: 'Can your data go to an outside model provider?', options: [['We know: yes, or only inside our own cloud', 2], ['We would need to check', 1], ['No one has asked', 0]] },
+        { area: 'Team', text: 'Who owns this internally?', options: [['A named person with time for it', 2], ['Someone, on the side of their job', 1], ['No one yet', 0]] },
+        { area: 'Team', text: 'Who runs it after launch?', options: [['Our engineering team', 2], ['IT, with some help', 1], ['We have not thought about it', 0]] }
+      ];
+      var AREAS = ['Use case', 'Data', 'Governance', 'Team'];
+      var ADVICE = {
+        'Use case': 'Pick one job and write down the number it should move. A narrow, measurable first project beats a broad AI strategy every time.',
+        'Data': 'Find out where the content actually lives and who can see it. Retrieval is only as good, and as safe, as the documents and permissions behind it.',
+        'Governance': 'Get security in the room now, not at launch. Agree where data may go and which providers are allowed, so the build does not get re-approved later.',
+        'Team': 'Name an owner with real time for it, and decide who runs it after launch. Projects without an owner stall after the demo.'
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var intro = $('step-intro'), qs = $('step-question'), res = $('step-result');
+      var step = 0, answers = {};
+
+      function show(el) {
+        [intro, qs, res].forEach(function (s) { s.hidden = s !== el; });
+        window.scrollTo(0, 0);
+      }
+
+      function renderQuestion() {
+        var q = QS[step - 1];
+        $('q-area').textContent = q.area;
+        $('q-count').textContent = step + ' of ' + QS.length;
+        $('q-bar').style.width = Math.round(((step - 1) / QS.length) * 100) + '%';
+        $('q-text').textContent = q.text;
+        var box = $('q-options');
+        box.textContent = '';
+        q.options.forEach(function (o, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt';
+          b.textContent = o[0];
+          b.setAttribute('aria-pressed', answers[step] === i ? 'true' : 'false');
+          b.addEventListener('click', function () {
+            answers[step] = i;
+            step += 1;
+            render();
+          });
+          box.appendChild(b);
+        });
+        show(qs);
+        $('q-text').focus();
+      }
+
+      function renderResult() {
+        var scores = {}, total = 0;
+        AREAS.forEach(function (a) { scores[a] = 0; });
+        QS.forEach(function (q, i) {
+          var a = answers[i + 1];
+          if (a !== undefined) { scores[q.area] += q.options[a][1]; total += q.options[a][1]; }
+        });
+        var verdict, text;
+        if (total >= 13) { verdict = 'Ready to build.'; text = 'You have the basics most companies are missing. The next step is a scoped build that runs in production, with evals from day one.'; }
+        else if (total >= 7) { verdict = 'Start with a pilot.'; text = 'There is a real opportunity here, but one or two gaps would sink a big project. Run a small, measured pilot while you close them.'; }
+        else { verdict = 'Not yet — and that is useful to know.'; text = 'Building now would mostly produce a demo. Fix the basics below first; it is cheaper than a stalled project.'; }
+        $('r-verdict').textContent = verdict;
+        $('r-text').textContent = text;
+
+        var box = $('r-areas');
+        box.textContent = '';
+        var weakest = AREAS[0];
+        AREAS.forEach(function (a) {
+          if (scores[a] < scores[weakest]) weakest = a;
+          var s = scores[a];
+          var label = s === 4 ? 'Ready' : s >= 2 ? 'Needs work' : 'Gap';
+          var cls = s === 4 ? 'is-ready' : s >= 2 ? '' : 'is-gap';
+          var row = document.createElement('div');
+          var head = document.createElement('div');
+          head.className = 'area-head';
+          var name = document.createElement('strong');
+          name.textContent = a;
+          var lab = document.createElement('span');
+          lab.className = 'label ' + cls;
+          lab.textContent = label;
+          head.appendChild(name); head.appendChild(lab);
+          var bar = document.createElement('div');
+          bar.className = 'bar';
+          bar.setAttribute('aria-hidden', 'true');
+          var fill = document.createElement('span');
+          fill.className = cls;
+          fill.style.width = Math.max(6, s * 25) + '%';
+          bar.appendChild(fill);
+          row.appendChild(head); row.appendChild(bar);
+          box.appendChild(row);
+        });
+        $('r-weakest').textContent = 'First thing to fix · ' + weakest;
+        $('r-advice').textContent = ADVICE[weakest];
+        if (window.gtag) gtag('event', 'readiness_complete', { score: total });
+        show(res);
+        $('r-verdict').focus();
+      }
+
+      function render() {
+        if (step === 0) show(intro);
+        else if (step <= QS.length) renderQuestion();
+        else renderResult();
+      }
+
+      $('start').hidden = false;
+      $('start').addEventListener('click', function () { step = 1; render(); });
+      $('back').addEventListener('click', function () { step = Math.max(0, step - 1); render(); });
+      $('restart').addEventListener('click', function () { step = 0; answers = {}; render(); });
+    })();
+  </script>
+</body>
+</html>
