@@ -5,16 +5,28 @@
 // with the compiled markdown injected into <slot />. Frontmatter arrives on
 // Astro.props.frontmatter (title, description, dateLabel, etc.).
 // Mirrors the homepage's design tokens so posts feel part of the same site.
+// Translated posts live under src/pages/fr/writing and src/pages/de/writing
+// and set `lang` and `slug` (the English file name) in their frontmatter.
+import OlotalkWidget from "../components/OlotalkWidget.astro";
+import { LANGS, LANG_NAMES, prefix, type Lang } from "../i18n/home";
+import { WRITING } from "../i18n/writing";
 const { frontmatter } = Astro.props;
 const {
   title = "Writing",
   description = "Notes from Gustave Nganso on shipping AI in production.",
   dateLabel = "",
 } = frontmatter ?? {};
-import OlotalkWidget from "../components/OlotalkWidget.astro";
+const lang: Lang = frontmatter?.lang ?? "en";
+const w = WRITING[lang];
+const p = prefix(lang);
+const slug: string = frontmatter?.slug ?? Astro.url.pathname.replace(/\/$/, "").split("/").pop();
+const site = "https://www.nganso.com";
+const postPath = (l: Lang) => prefix(l) + "/writing/" + slug;
+const pageTitle = title + " · Gustave Nganso";
+const LOCALES: Record<string, string> = { en: "en_CA", fr: "fr_FR", de: "de_DE" };
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta name="robots" content="noimageindex" />
   <meta charset="UTF-8" />
@@ -29,8 +41,18 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
     gtag('config', 'G-1KVEFPH9TZ');
   </script>
 
-  <title>{title} · Gustave Nganso</title>
+  <title>{pageTitle}</title>
   <meta name="description" content={description} />
+  <link rel="canonical" href={site + postPath(lang)} />
+  {LANGS.map((l) => <link rel="alternate" hreflang={l} href={site + postPath(l)} />)}
+  <link rel="alternate" hreflang="x-default" href={site + postPath("en")} />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content={LOCALES[lang]} />
+  <meta property="og:site_name" content="Gustave Nganso" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={site + postPath(lang)} />
+  <meta name="twitter:card" content="summary" />
 
   <!-- Fonts: same families as the homepage -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -121,6 +143,11 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
       transition: color 0.18s ease;
     }
     .nav-back:hover { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 18px; }
+    .lang-switch { display: inline-flex; gap: 2px; border: 1px solid var(--hairline); border-radius: 999px; padding: 2px; }
+    .lang-switch .lang { font-family: var(--mono); font-size: 12px; padding: 4px 8px; border-radius: 999px; color: var(--gray); text-decoration: none; line-height: 1.4; }
+    .lang-switch a.lang:hover { color: var(--accent); }
+    .lang-switch .lang.is-current { background: var(--ink); color: #fff; }
 
     /* ---------- Article header ---------- */
     .post-head {
@@ -237,8 +264,17 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
 
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="nav-name" href="/">Gustave Nganso</a>
-      <a class="nav-back" href="/writing">← All writing</a>
+      <a class="nav-name" href={p + "/"}>Gustave Nganso</a>
+      <div class="nav-right">
+        <span class="lang-switch" role="group" aria-label="Language">
+          {LANGS.map((l) => (
+            l === lang
+              ? <span class="lang is-current" aria-current="true" title={LANG_NAMES[l]}>{l.toUpperCase()}</span>
+              : <a class="lang" href={postPath(l)} hreflang={l} lang={l} title={LANG_NAMES[l]}>{l.toUpperCase()}</a>
+          ))}
+        </span>
+        <a class="nav-back" href={p + "/writing"}>{w.all}</a>
+      </div>
     </div>
   </header>
 
@@ -254,9 +290,9 @@ import OlotalkWidget from "../components/OlotalkWidget.astro";
     </article>
 
     <footer class="wrap post-foot">
-      <a href="/writing">← All writing</a>
-      <a href="/">Home</a>
-      <a href="/#contact">Get in touch</a>
+      <a href={p + "/writing"}>{w.all}</a>
+      <a href={p + "/"}>{w.home}</a>
+      <a href={p + "/#contact"}>{w.contact}</a>
     </footer>
   </main>
 

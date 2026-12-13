@@ -1,0 +1,11 @@
+---
+// /fr/writing and /de/writing: the index of translated posts.
+import WritingIndex from "../../components/WritingIndex.astro";
+import type { Lang } from "../../i18n/home";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "fr" } }, { params: { lang: "de" } }];
+}
+const { lang } = Astro.params as { lang: Lang };
+---
+<WritingIndex lang={lang} />
