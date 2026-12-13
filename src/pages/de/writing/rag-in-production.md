@@ -1,16 +1,16 @@
 ---
 layout: ../../../layouts/WritingLayout.astro
 title: "RAG in Produktion: Was die Demos verschweigen"
-description: "Eine Retrieval-Demo ist an einem Nachmittag gebaut. Die Version, der echte Nutzer vertrauen, ist ein anderes Projekt. Das geht zwischen beiden typischerweise schief."
+description: "Die Demo einer KI, die aus Ihren Dokumenten antwortet, ist an einem Nachmittag gebaut. Eine Version, der echte Nutzer vertrauen können, ist ein anderes Projekt. Das geht dazwischen schief."
 date: 2026-02-15
 dateLabel: "2026 · 02"
 lang: de
 slug: rag-in-production
 ---
 
-Retrieval-Augmented Generation ist die einfachste beeindruckende Demo im KI-Bereich. Man richtet ein Modell auf ein paar Dokumente, baut eine Vektorsuche dazu, stellt eine Frage und sieht zu, wie es mit Quellenangaben antwortet. Das ist an einem Nachmittag zusammengesteckt und bringt einen ganzen Raum zum Nicken.
+RAG steht für Retrieval-Augmented Generation. Einfach gesagt: Bevor die KI eine Frage beantwortet, sucht sie zuerst die passenden Stellen in Ihren Dokumenten. Dann antwortet sie auf dieser Grundlage. Damit lässt sich die einfachste beeindruckende Demo im KI-Bereich bauen. Sie geben einem Modell ein paar Dokumente, stellen eine Frage, und es antwortet mit Quellenangaben. Das bauen Sie an einem Nachmittag, und alle im Raum sind beeindruckt.
 
-Dann geben Sie es echten Nutzern, mit echten Dokumenten, und es fällt auf eine Weise auseinander, die die Demo nie angedeutet hat. Keiner der folgenden Fehler ist exotisch. Es sind nur die Teile, die nicht in eine Fünf-Minuten-Demo passen, also zeigt sie Ihnen niemand. Das ist die Liste, die ich mir beim ersten Mal gewünscht hätte.
+Dann probieren echte Nutzer es mit echten Dokumenten aus, und es fällt auseinander. Auf eine Weise, die die Demo nie gezeigt hat. Keines der folgenden Probleme ist ungewöhnlich. Sie passen nur nicht in eine Fünf-Minuten-Demo, also zeigt sie Ihnen niemand. Das ist die Liste, die ich mir beim ersten Mal gewünscht hätte.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 652" role="img" aria-label="Eine RAG-Pipeline in Produktion. Dokumente werden in Chunks zerlegt und als Embeddings in einen hybriden Vektor- und Keyword-Index geschrieben, der aktuell gehalten wird. Pro Frage läuft der Ablauf so: Frage, Berechtigungsfilter pro Nutzer, Abruf und Re-Ranking, Generierung mit einem LLM, dann eine Antwort mit Quellen. Evals und Monitoring beobachten die Antworten." style="width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto;">
@@ -71,17 +71,17 @@ Dann geben Sie es echten Nutzern, mit echten Dokumenten, und es fällt auf eine 
 
 ## Die Demo ist eine geschönte Stichprobe
 
-Eine Demo läuft auf einer Handvoll sauberer Dokumente, die Sie ausgesucht haben, mit Fragen, die Sie ausgesucht haben, und einem Nutzer, der ebenfalls Sie sind. In Produktion gibt es Tausende Dokumente, die Sie nicht ausgesucht haben, Fragen von Menschen, die Ihr internes Vokabular nicht kennen, und fast identische Dateien, die sich stillschweigend widersprechen. Das Modell war selten der riskante Teil. Das Risiko steckt in allem, was Sie ihm füttern.
+Eine Demo nutzt ein paar saubere Dokumente, die Sie ausgesucht haben, Fragen, die Sie ausgesucht haben, und einen Nutzer: Sie selbst. Im echten Einsatz gibt es Tausende Dokumente, die Sie nicht ausgesucht haben. Fragen von Menschen, die Ihre interne Fachsprache nicht kennen. Und fast gleiche Kopien derselben Datei, die sich stillschweigend widersprechen. Das Modell ist selten der riskante Teil. Das Risiko steckt in dem, was Sie ihm geben.
 
-Wenn mir also jemand eine RAG-Demo zeigt, frage ich nicht nach dem Modell. Ich frage, wie viele Dokumente es sind, wie chaotisch sie sind, wer tatsächlich Fragen stellen wird und was passieren soll, wenn die Antwort gar nicht im Bestand steht. Das ist das eigentliche Projekt, und genau diesen Teil lässt die Demo aus.
+Wenn mir also jemand eine RAG-Demo zeigt, frage ich nicht nach dem Modell. Ich frage, wie viele Dokumente es sind und wie chaotisch sie sind. Wer die Fragen tatsächlich stellen wird. Und was passieren soll, wenn die Antwort gar nicht in den Dokumenten steht. Das ist das eigentliche Projekt, und die Demo lässt es aus.
 
-## Retrieval entscheidet alles
+## Die richtigen Stellen zu finden entscheidet alles
 
-Wenn der Retrieval-Schritt dem Modell die falschen Passagen liefert, rettet das keine noch so gute Prompt-Formulierung. Hier liegt der Großteil der echten Arbeit, und hier schaut man bei Demos am wenigsten hin.
+Wenn der Suchschritt dem Modell die falschen Stellen liefert, rettet auch kein cleverer Prompt die Antwort. Hier liegt der Großteil der echten Arbeit. Und Demos schenken genau dem am wenigsten Aufmerksamkeit.
 
-Chunking ist das Erste, was schiefgeht. Zerlegen Sie Dokumente zu klein, schneiden Sie eine Passage von dem Kontext ab, den sie braucht; zu groß, und der relevante Satz geht im Rauschen unter, während Sie Ihr Token-Budget verbrennen. Es gibt keine Einstellung, die für alle passt, weil sie von Ihren Dokumenten abhängt – deshalb können Sie kein Chunking-Rezept aus einem Blogpost übernehmen und erwarten, dass es bei Ihren hält.
+Das Erste, was schiefgeht: wie Sie Dokumente in Stücke schneiden (man nennt das Chunking). Schneiden Sie zu klein, fehlt einer Stelle der Zusammenhang, den sie braucht. Schneiden Sie zu groß, geht der eine nützliche Satz im Rauschen unter. Und Sie bezahlen für den ganzen zusätzlichen Text. Es gibt keine Einstellung, die für alle passt. Sie hängt von Ihren Dokumenten ab. Ein Rezept aus einem Blogpost funktioniert bei Ihren deshalb nicht unbedingt.
 
-Reine Vektorähnlichkeit ist außerdem schwächer, als die Demos vermuten lassen. Embeddings sind gut bei „das bedeutet ungefähr dasselbe“ und schlecht bei exakten Treffern wie Teilenummern, Fehlercodes, Namen und Daten. Was meistens funktioniert, ist hybrides Retrieval: Keyword-Suche neben der Vektorsuche laufen lassen, die Ergebnisse zusammenführen und die zusammengeführte Menge dann mit einem Modell re-ranken, das die eigentliche Anfrage gegen jeden Kandidaten liest. Breit abrufen und dann re-ranken bringt mehr für die Qualität als der Griff zu einem schickeren Embedding-Modell.
+Die Suche nach Bedeutung allein ist außerdem schwächer, als Demos vermuten lassen. Sie findet gut Text, der ungefähr dasselbe bedeutet. Bei exakten Treffern ist sie schlecht: Teilenummern, Fehlercodes, Namen, Daten. Was meistens funktioniert: eine Stichwortsuche neben der Bedeutungssuche laufen lassen und die Ergebnisse zusammenführen. Dann sortiert ein zweites Modell sie neu, je nachdem, wie gut jedes Ergebnis die Frage wirklich beantwortet (das nennt man Re-Ranking). Breit suchen und dann neu sortieren verbessert die Qualität mehr als der Wechsel zu einem schickeren Modell.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 176" role="img" aria-label="Illustratives Balkendiagramm: Die Retrieval-Qualität ist bei reiner Vektorsuche am niedrigsten, bei hybrider Suche aus Vektor und Keyword höher und bei hybrider Suche mit anschließendem Re-Ranking am höchsten." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
@@ -97,27 +97,27 @@ Reine Vektorähnlichkeit ist außerdem schwächer, als die Demos vermuten lassen
 <figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrativ &mdash; relative Form, keine gemessenen Werte. Hybrides Retrieval plus Re-Ranker schlägt den Griff zu einem schickeren Embedding-Modell.</figcaption>
 </figure>
 
-## Der Index veraltet sofort
+## Die Dokumente ändern sich am nächsten Tag
 
-Eine Demo indexiert ihre Dokumente einmal. Echte Dokumente ändern sich. Richtlinien werden überarbeitet, Preise ändern sich, alte Versionen werden gelöscht. Wenn Ihr Index diesen Änderungen nicht folgt, zitiert das System mit voller Überzeugung die Antwort vom letzten Quartal – und sie wirkt genauso überzeugend wie die richtige.
+Eine Demo lädt ihre Dokumente einmal. Echte Dokumente ändern sich. Richtlinien werden aktualisiert, Preise ändern sich, alte Versionen werden gelöscht. Wenn Ihr System nicht mithält, zitiert es selbstsicher die Antwort vom letzten Quartal. Und die wirkt genauso überzeugend wie die richtige.
 
-Aktualität ist also ein echtes Engineering-Problem, kein späteres Aufräumen: erkennen, dass sich eine Quelle geändert hat, nur das Geänderte neu embedden und entfernen, was weg ist. Klären Sie das früh. Inkrementelles Re-Indexing an ein System anzuflanschen, das von einem eingefrorenen Bestand ausging, ist eine elende Nachrüstung.
+Den Index aktuell zu halten ist also echte Entwicklungsarbeit, kein Aufräumen für später. Sie müssen merken, wenn sich eine Quelle geändert hat. Sie verarbeiten nur das Geänderte neu und entfernen, was weg ist. Planen Sie das früh ein. Es nachträglich in ein System einzubauen, das von unveränderlichen Dokumenten ausging, ist mühsam.
 
-## Berechtigungen gehören in die Retrieval-Schicht
+## Berechtigungen gehören in den Suchschritt
 
-Das ist der Punkt, der Leute den Job kostet, also sage ich es deutlich. Wenn Ihr Bestand Dokumente enthält, die verschiedene Nutzer sehen dürfen, muss die Zugriffsprüfung beim Retrieval passieren, pro Nutzer gefiltert, bevor irgendetwas das Modell erreicht. Über alles abzurufen und darauf zu vertrauen, dass der Prompt ein Geheimnis bewahrt, funktioniert nicht. Bitten Sie das Modell höflich, die vertrauliche Passage zu ignorieren, und es fasst sie trotzdem fröhlich zusammen.
+Das ist der Punkt, der Leute den Job kostet. Deshalb sage ich es deutlich. Wenn manche Nutzer Dokumente sehen dürfen, die andere nicht sehen dürfen, muss die Prüfung bei der Suche passieren. Für jeden Nutzer einzeln, bevor irgendetwas das Modell erreicht. Alles zu durchsuchen und die KI zu bitten, ein Geheimnis zu bewahren, funktioniert nicht. Sagen Sie dem Modell, es soll eine vertrauliche Stelle ignorieren, und es fasst sie trotzdem fröhlich zusammen.
 
-Kommen die Berechtigungen erst am Ende dazu, haben Sie ein Datenleck mit Chatfenster ausgeliefert. Jeder Chunk muss mitführen, wer ihn sehen darf, und jede Anfrage muss nach dem Fragenden filtern, bevor sie irgendetwas abruft.
+Wenn Sie Berechtigungen erst am Ende hinzufügen, haben Sie ein Datenleck mit Chatfenster gebaut. Jedes Stück jedes Dokuments muss mitführen, wer es sehen darf. Und jede Frage muss danach gefiltert werden, wer fragt, bevor die Suche läuft.
 
-## Ohne Evals raten Sie
+## Ohne Tests raten Sie
 
-Jetzt der unbequeme Punkt: Ohne Evaluierung können Sie gar nicht sagen, ob eine Änderung geholfen oder geschadet hat. Sie passen einen Prompt an, prüfen stichprobenartig ein paar Fragen, finden, dass es sich besser anfühlt, und liefern eine Regression aus, die Ihnen einen Monat lang nicht auffällt.
+Die unbequeme Wahrheit: Ohne eine Möglichkeit, Antworten zu messen (man nennt das Evals), können Sie nicht sagen, ob eine Änderung etwas besser oder schlechter gemacht hat. Sie passen einen Prompt an, probieren ein paar Fragen aus und finden, dass es sich besser anfühlt. Dann liefern Sie etwas Schlechteres aus und merken es einen Monat lang nicht.
 
-Sie brauchen ein echtes Evaluierungsset: Fragen mit nachweislich guten Antworten, entnommen aus der tatsächlichen Nutzung, plus eine Möglichkeit, neue Antworten daran zu messen, ohne das jedes Mal von Hand zu tun. Für den Anfang muss das nicht aufwendig sein. Hundert repräsentative Fragen und ein ehrliches Bewertungsschema schlagen bereits das Bauchgefühl. Bauen Sie es früh, denn alles Nachgelagerte (Chunking, Re-Ranking, Modellwahl) ist geraten, solange Sie es nicht messen können.
+Sie brauchen ein echtes Testset: Fragen mit bekannten guten Antworten, entnommen aus der tatsächlichen Nutzung. Dazu eine Möglichkeit, neue Antworten daran zu bewerten, ohne jede von Hand zu prüfen. Das muss nicht aufwendig sein. Hundert typische Fragen und ein ehrliches Bewertungsschema schlagen bereits das Bauchgefühl. Bauen Sie es früh. Denn jede andere Entscheidung ist geraten, solange Sie nicht messen können: wie Sie Dokumente schneiden, wie Sie neu sortieren, welches Modell Sie nutzen.
 
-## Latenz und Kosten sind Produktentscheidungen
+## Geschwindigkeit und Kosten sind Produktentscheidungen
 
-Abrufen, re-ranken, dann generieren – und jede Stufe kostet Zeit und Geld. Der Demo fällt das nicht auf, weil sie einmal läuft. Produktion läuft den ganzen Tag, und Nutzer spüren jede zusätzliche Sekunde.
+Suchen, neu sortieren, dann die Antwort schreiben: Jeder Schritt kostet Zeit und Geld. Der Demo fällt das nicht auf, weil sie einmal läuft. Ein echtes System läuft den ganzen Tag, und Nutzer spüren jede zusätzliche Sekunde.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 96" role="img" aria-label="Illustrativer gestapelter Balken, der zeigt, wie sich die Zeit einer Anfrage auf Abruf, Re-Ranking und Generierung verteilt, wobei die Generierung den größten Anteil hat." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
@@ -134,18 +134,18 @@ Abrufen, re-ranken, dann generieren – und jede Stufe kostet Zeit und Geld. Der
 <figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrativ &mdash; der Generierungsschritt dominiert meist die Latenz; die genaue Aufteilung hängt vom Setup ab.</figcaption>
 </figure>
 
-Diese Dinge prägen das Produkt; man optimiert sie nicht irgendwann später. Wie viel Kontext können Sie sich pro Aufruf leisten? Wäre ein kleineres Modell mit besserem Retrieval günstiger und trotzdem gut genug? Können Sie die häufigen Fragen cachen? Entscheiden Sie das beim Entwurf, nicht erst, wenn die Finanzabteilung die erste Rechnung liest.
+Diese Entscheidungen prägen das Produkt. Man repariert sie nicht später. Wie viel Text können Sie sich pro Frage leisten? Wäre ein kleineres Modell mit besserer Suche günstiger und gut genug? Können Sie Antworten auf häufige Fragen wiederverwenden? Entscheiden Sie das beim Entwurf, nicht erst, wenn die Finanzabteilung die erste Rechnung sieht.
 
 ## Es erfindet trotzdem Dinge
 
-Retrieval reduziert Halluzinationen. Es beseitigt sie nicht. Das Modell wird gelegentlich trotzdem etwas behaupten, das die Quellen nicht hergeben, oder zwei Passagen zu einer Aussage verschmelzen, die keine von beiden trifft.
+Erst nachzuschlagen verringert erfundene Antworten. Es beseitigt sie nicht. Das Modell behauptet trotzdem manchmal etwas, das nicht in den Quellen steht. Oder es vermischt zwei Stellen zu einer Aussage, die keine von beiden macht.
 
-Zwei Dinge helfen. Lassen Sie es zitieren: Jede Aussage wird an eine Passage gebunden, die der Nutzer öffnen und prüfen kann, sodass das System nachvollziehbar ist statt einer Blackbox. Und lassen Sie es ablehnen: Wenn der Abruf leer oder dünn zurückkommt, ist die richtige Antwort „Dazu habe ich nichts“, nicht eine glatte Vermutung. Ein System, das weiß, wann es nichts sagen sollte, ist mehr wert als eines, das immer etwas zu sagen hat.
+Zwei Dinge helfen. Lassen Sie es Quellen nennen: Jede Aussage verweist auf eine Stelle, die der Nutzer öffnen und prüfen kann. So lässt sich die Antwort überprüfen, statt einer Blackbox zu vertrauen. Und lassen Sie es Nein sagen: Wenn die Suche nichts Brauchbares findet, ist die richtige Antwort „Dazu habe ich nichts“, keine glatte Vermutung. Ein System, das weiß, wann es schweigen sollte, ist mehr wert als eines, das immer eine Antwort hat.
 
-## Wozu ich tatsächlich greife
+## Was ich tatsächlich mache
 
-Fangen Sie langweilig an. Hybrides Retrieval und ein Re-Ranker schlagen eine aufwendige Pipeline, die Sie nicht debuggen können. Bauen Sie das Eval-Set, bevor Sie irgendetwas tunen. Legen Sie die Zugriffskontrolle ab dem ersten Commit in die Retrieval-Schicht, nicht erst im letzten Sprint. Lassen Sie Antworten ihre Quellen nennen, und lassen Sie sie ablehnen. Und beobachten Sie echte Anfragen, sobald Sie live sind, denn die Fragen, die Menschen tatsächlich stellen, werden Ihr Chunking und Ihren Bestand stärker umformen als jede noch so gründliche Vorabplanung.
+Fangen Sie einfach an. Stichwort- plus Bedeutungssuche mit Re-Ranking schlägt einen komplizierten Aufbau, bei dem Sie Fehler nicht finden. Bauen Sie das Testset, bevor Sie irgendetwas feinjustieren. Legen Sie die Zugriffskontrolle vom ersten Tag an in den Suchschritt, nicht erst im letzten Sprint. Lassen Sie Antworten ihre Quellen nennen, und lassen Sie sie ablehnen. Und lesen Sie nach dem Start die echten Fragen, die Menschen stellen. Sie werden verändern, wie Sie Ihre Dokumente schneiden und ordnen. Stärker als jede Planung vorab.
 
-Nichts davon taucht in der Demo auf, und all das ist die eigentliche Arbeit. Der Abstand zwischen einer RAG-Demo und einem RAG-System, dem Menschen echte Arbeit anvertrauen, ist das ganze Engagement – und genau der Teil, für den es sich zu bezahlen lohnt.
+Nichts davon taucht in der Demo auf, und all das ist die eigentliche Arbeit. Der Abstand zwischen einer RAG-Demo und einem System, dem Menschen echte Arbeit anvertrauen, ist das ganze Projekt. Und genau dafür lohnt es sich zu bezahlen.
 
-Wenn Sie eine Demo haben, die alle begeistert hat und dann ins Stocken geraten ist: [Genau diese Lücke schließe ich.](/de/#contact)
+Wenn Sie eine Demo haben, die alle beeindruckt hat und dann ins Stocken geraten ist: [Genau diese Lücke schließe ich.](/de/#contact)

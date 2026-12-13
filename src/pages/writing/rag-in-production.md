@@ -1,14 +1,14 @@
 ---
 layout: ../../layouts/WritingLayout.astro
 title: "RAG in production: what the demos don't tell you"
-description: "A retrieval demo takes an afternoon. The version real users trust is a different project. Here's what tends to go wrong between the two."
+description: "A demo of an AI that answers from your documents takes an afternoon. A version real users can trust is a different project. Here's what goes wrong in between."
 date: 2026-02-15
 dateLabel: "2026 · 02"
 ---
 
-Retrieval-augmented generation is the easiest impressive demo in AI. Point a model at some documents, wire up a vector search, ask a question, and watch it answer with sources. You can put that together in an afternoon and get a room full of nods.
+RAG stands for retrieval-augmented generation. In plain terms: before the AI answers a question, it first looks up the relevant passages in your documents, then answers from those. It makes the easiest impressive demo in AI. Give a model some documents, ask a question, and it answers and shows its sources. You can build that in an afternoon, and everyone in the room will be impressed.
 
-Then you hand it to real users, with real documents, and it starts coming apart in ways the demo never hinted at. None of the failures below are exotic. They're just the parts that don't fit in a five-minute demo, so nobody shows them to you. This is the list I wish I'd had the first time.
+Then real users try it on real documents, and it starts to fall apart in ways the demo never showed. None of the problems below are unusual. They just don't fit in a five-minute demo, so nobody shows them to you. This is the list I wish I'd had the first time.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 652" role="img" aria-label="A production RAG pipeline. Documents are chunked and embedded into a hybrid vector and keyword index that is kept fresh. Per question, the flow is: question, per-user permission filter, retrieve and re-rank, generate with an LLM, then a cited answer. Evals and monitoring observe the answers." style="width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto;">
@@ -69,17 +69,17 @@ Then you hand it to real users, with real documents, and it starts coming apart 
 
 ## The demo is a rigged sample
 
-A demo runs on a handful of clean documents you picked, questions you picked, and a user who is also you. Production has thousands of documents you didn't pick, questions from people who don't know your internal vocabulary, and near-duplicate files that quietly contradict each other. The model was rarely the risky part. The risk is in everything you feed it.
+A demo uses a few clean documents you chose, questions you chose, and one user: you. Real use means thousands of documents you didn't choose, questions from people who don't know your internal jargon, and near-copies of the same file that quietly disagree with each other. The model is rarely the risky part. The risk is in what you feed it.
 
-So when someone shows me a RAG demo, I don't ask about the model. I ask how many documents, how messy they are, who's actually going to be asking, and what should happen when the answer isn't in the corpus at all. That's the real project, and it's the part the demo skips.
+So when someone shows me a RAG demo, I don't ask about the model. I ask how many documents there are, how messy they are, who will actually ask the questions, and what should happen when the answer isn't in the documents at all. That's the real project, and the demo skips it.
 
-## Retrieval decides everything
+## Finding the right passages decides everything
 
-If the retrieval step hands the model the wrong passages, no amount of prompt wording rescues it. This is where most of the real work is, and it's also where the least demo attention goes.
+If the lookup step hands the model the wrong passages, no clever prompt will save the answer. Most of the real work is here, and demos give it the least attention.
 
-Chunking is the first thing to get wrong. Split documents too small and you cut a passage off from the context it needs; too large and the relevant sentence drowns in noise while you burn your token budget. There's no setting that's right for everyone, because it depends on your documents, which is why you can't lift a chunking recipe off a blog post and expect it to hold on yours.
+The first thing to get wrong is how you cut documents into pieces (people call this chunking). Cut them too small and a passage loses the context it needs. Cut them too big and the one useful sentence gets lost in noise, and you pay for all the extra text. There's no setting that's right for everyone. It depends on your documents, so a recipe copied from a blog post won't necessarily work on yours.
 
-Plain vector similarity is also weaker than the demos let on. Embeddings are good at "these mean roughly the same thing" and bad at exact matches like part numbers, error codes, names, and dates. What usually works is hybrid retrieval: run keyword search next to vector search, merge the results, then re-rank the merged set with a model that reads the actual query against each candidate. Retrieving broad and then re-ranking does more for quality than reaching for a fancier embedding model.
+Search by meaning alone is also weaker than demos suggest. It's good at finding text that means roughly the same thing. It's bad at exact matches: part numbers, error codes, names, dates. What usually works is to run a keyword search alongside the meaning-based search, combine the results, and then have a second model re-sort them by how well each one actually answers the question (this is called re-ranking). Searching wide and then re-ranking improves quality more than switching to a fancier model.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 176" role="img" aria-label="Illustrative bar chart: retrieval quality is lowest for vector-only search, higher for hybrid vector-plus-keyword search, and highest for hybrid search followed by re-ranking." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
@@ -95,27 +95,27 @@ Plain vector similarity is also weaker than the demos let on. Embeddings are goo
 <figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrative &mdash; relative shape, not measured numbers. Hybrid retrieval plus a re-ranker beats reaching for a fancier embedding model.</figcaption>
 </figure>
 
-## The index goes stale immediately
+## The documents change the day after
 
-A demo indexes its documents once. Real documents move. Policies get revised, prices change, old versions get deleted. If your index doesn't follow those changes, the system will cite last quarter's answer with total confidence, and it'll look every bit as convincing as the correct one.
+A demo loads its documents once. Real documents change. Policies get updated, prices move, old versions get deleted. If your system doesn't keep up, it will confidently quote last quarter's answer, and it will look just as convincing as the right one.
 
-So freshness is an actual engineering problem, not a later cleanup: detecting that a source changed, re-embedding only what changed, and dropping what's gone. Work it out early. Bolting incremental re-indexing onto a system that assumed a frozen corpus is a miserable retrofit.
+So keeping the index up to date is real engineering work, not cleanup for later. You need to notice when a source changed, reprocess only what changed, and remove what's gone. Plan for this early. Adding it to a system that assumed the documents never change is painful.
 
-## Permissions live in the retrieval layer
+## Permissions belong in the lookup step
 
-This is the one that gets people fired, so I'll be blunt. If your corpus holds documents that different users are allowed to see, the access check has to happen at retrieval time, filtered per user, before anything reaches the model. Retrieving across everything and trusting the prompt to keep a secret does not work. Ask the model nicely to ignore the confidential passage and it will still cheerfully summarize it.
+This is the one that gets people fired, so I'll be blunt. If some users may see documents that others may not, the check has to happen when passages are looked up, for each user, before anything reaches the model. Searching everything and asking the AI to keep a secret does not work. Tell the model to ignore a confidential passage and it will still happily summarize it.
 
-Add permissions at the end and what you've shipped is a data leak with a chat box on top. Every chunk needs to carry who can see it, and every query has to filter on the asker before it retrieves anything.
+If you add permissions at the end, what you've built is a data leak with a chat box on top. Every piece of every document needs to carry who can see it, and every question has to be filtered by who is asking before the search runs.
 
-## Without evals you're guessing
+## Without tests, you're guessing
 
-Here's the uncomfortable one: with no evaluation, you can't actually tell whether a change helped or hurt. You'll adjust a prompt, spot-check a few questions, decide it feels better, and ship a regression you won't notice for a month.
+The uncomfortable truth: without a way to measure answers (people call these evals), you can't tell whether a change made things better or worse. You'll tweak a prompt, try a few questions, decide it feels better, and ship something worse that you won't notice for a month.
 
-You need a real evaluation set: questions with known-good answers, taken from how the thing is actually used, plus a way to score new answers against them without doing it by hand every time. It doesn't have to be fancy to start. A hundred representative questions and an honest rubric already beat going on feel. Build it early, because everything downstream (chunking, re-ranking, model choice) is a guess until you can measure it.
+You need a real test set: questions with known good answers, taken from how people actually use the system, and a way to score new answers against them without checking each one by hand. It doesn't have to be fancy. A hundred typical questions and an honest scoring guide already beat going on gut feeling. Build it early, because every other choice (how you cut documents, how you re-rank, which model you use) is a guess until you can measure it.
 
-## Latency and cost are product decisions
+## Speed and cost are product decisions
 
-Retrieve, re-rank, then generate, and every stage costs time and money. The demo doesn't notice because it runs once. Production runs all day, and users feel every extra second.
+Look up, re-sort, then write the answer: every step costs time and money. The demo doesn't notice because it runs once. A real system runs all day, and users feel every extra second.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 96" role="img" aria-label="Illustrative stacked bar showing a request's time split across retrieve, re-rank, and generate, with the generate step the largest share." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
@@ -132,18 +132,18 @@ Retrieve, re-rank, then generate, and every stage costs time and money. The demo
 <figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustrative &mdash; the generation step usually dominates latency; the exact split varies by setup.</figcaption>
 </figure>
 
-These shape the product; they aren't something to optimize later. How much context can you afford per call? Would a smaller model with better retrieval be cheaper and still good enough? Can you cache the common questions? Decide while you're designing, not after finance reads the first bill.
+These choices shape the product. They aren't something to fix later. How much text can you afford to send per question? Would a smaller model with better lookup be cheaper and good enough? Can you reuse answers to common questions? Decide while you design, not after finance sees the first bill.
 
 ## It still makes things up
 
-Retrieval reduces hallucination. It doesn't remove it. The model will still occasionally assert something the sources don't support, or fuse two passages into a claim neither one makes.
+Looking things up first reduces made-up answers. It doesn't remove them. The model will still sometimes claim something the sources don't say, or blend two passages into a claim neither of them makes.
 
-Two things help. Make it cite: tie each claim back to a passage the user can open and check, so the system is auditable instead of a black box. And let it decline: when retrieval comes back empty or thin, the right answer is "I don't have that," not a smooth guess. A system that knows when to say nothing is worth more than one that always has something to say.
+Two things help. Make it cite its sources: link each claim to a passage the user can open and check, so people can verify the answer instead of trusting a black box. And let it say no: when the lookup finds nothing useful, the right answer is "I don't have that," not a smooth guess. A system that knows when to stay quiet is worth more than one that always has an answer.
 
-## What I actually reach for
+## What I actually do
 
-Keep it boring at the start. Hybrid retrieval and a re-ranker will beat an elaborate pipeline you can't debug. Build the eval set before you tune anything. Put access control in the retrieval layer from the first commit rather than the last sprint. Make answers cite their sources, and let them refuse. And watch real queries once you're live, because the questions people actually ask will reshape your chunking and your corpus more than any amount of planning up front.
+Keep it simple at the start. Keyword plus meaning search with a re-ranker will beat a complicated setup you can't debug. Build the test set before you tune anything. Put access control in the lookup step from day one, not in the last sprint. Make answers cite their sources, and let them refuse. And once you're live, read the real questions people ask, because they will change how you cut and organize your documents more than any planning up front.
 
-None of this shows up in the demo, and all of it is the job. The distance between a RAG demo and a RAG system people trust with real work is the whole engagement, and it's the part worth paying for.
+None of this shows up in the demo, and all of it is the job. The distance between a RAG demo and a system people trust with real work is the whole project, and it's the part worth paying for.
 
-If you've got a demo that wowed everyone and then stalled, [that's the gap I close.](/#contact)
+If you have a demo that impressed everyone and then stalled, [that's the gap I close.](/#contact)

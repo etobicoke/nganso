@@ -1,16 +1,16 @@
 ---
 layout: ../../../layouts/WritingLayout.astro
 title: "Le RAG en production : ce que les démos ne vous disent pas"
-description: "Une démo de recherche documentaire se monte en un après-midi. La version à laquelle de vrais utilisateurs font confiance est un autre projet. Voici ce qui tend à mal tourner entre les deux."
+description: "Une démo d'IA qui répond à partir de vos documents se monte en un après-midi. Une version à laquelle de vrais utilisateurs peuvent faire confiance est un autre projet. Voici ce qui se passe mal entre les deux."
 date: 2026-02-15
 dateLabel: "2026 · 02"
 lang: fr
 slug: rag-in-production
 ---
 
-La génération augmentée par la recherche (RAG) est la démo impressionnante la plus facile de l'IA. Pointez un modèle vers quelques documents, branchez une recherche vectorielle, posez une question et regardez-le répondre en citant ses sources. Vous pouvez monter ça en un après-midi et faire hocher la tête à toute une salle.
+RAG signifie « retrieval-augmented generation », en français génération augmentée par la recherche. Concrètement : avant de répondre à une question, l'IA cherche d'abord les passages utiles dans vos documents, puis répond à partir de ceux-ci. C'est la démo impressionnante la plus facile de l'IA. Donnez quelques documents à un modèle, posez une question, et il répond en montrant ses sources. Vous pouvez construire ça en un après-midi, et toute la salle sera impressionnée.
 
-Puis vous le confiez à de vrais utilisateurs, avec de vrais documents, et il commence à se défaire d'une façon que la démo n'avait jamais laissé deviner. Aucun des échecs ci-dessous n'est exotique. Ce sont simplement les parties qui ne tiennent pas dans une démo de cinq minutes, alors personne ne vous les montre. C'est la liste que j'aurais aimé avoir la première fois.
+Puis de vrais utilisateurs l'essaient sur de vrais documents, et tout commence à se défaire d'une façon que la démo n'a jamais montrée. Aucun des problèmes ci-dessous n'est rare. Ils ne tiennent simplement pas dans une démo de cinq minutes, alors personne ne vous les montre. C'est la liste que j'aurais aimé avoir la première fois.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 652" role="img" aria-label="Un pipeline RAG en production. Les documents sont découpés et convertis en embeddings dans un index hybride vectoriel et par mots-clés, tenu à jour. Pour chaque question, le flux est : question, filtre de permissions par utilisateur, recherche et reclassement, génération par un LLM, puis une réponse sourcée. Des évaluations et une supervision observent les réponses." style="width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto;">
@@ -71,17 +71,17 @@ Puis vous le confiez à de vrais utilisateurs, avec de vrais documents, et il co
 
 ## La démo est un échantillon truqué
 
-Une démo tourne sur une poignée de documents propres que vous avez choisis, des questions que vous avez choisies, et un utilisateur qui est aussi vous. La production, ce sont des milliers de documents que vous n'avez pas choisis, des questions de gens qui ne connaissent pas votre vocabulaire interne, et des fichiers presque identiques qui se contredisent discrètement. Le modèle était rarement la partie risquée. Le risque est dans tout ce que vous lui donnez.
+Une démo utilise quelques documents propres que vous avez choisis, des questions que vous avez choisies, et un seul utilisateur : vous. L'usage réel, ce sont des milliers de documents que vous n'avez pas choisis, des questions de gens qui ne connaissent pas votre jargon interne, et des copies presque identiques du même fichier qui se contredisent sans bruit. Le modèle est rarement la partie risquée. Le risque, c'est ce que vous lui donnez.
 
-Alors quand quelqu'un me montre une démo de RAG, je ne pose pas de questions sur le modèle. Je demande combien de documents, à quel point ils sont désordonnés, qui va réellement poser les questions, et ce qui doit se passer quand la réponse n'est pas du tout dans le corpus. C'est ça, le vrai projet, et c'est la partie que la démo saute.
+Alors quand quelqu'un me montre une démo de RAG, je ne pose pas de questions sur le modèle. Je demande combien il y a de documents, à quel point ils sont en désordre, qui va vraiment poser les questions, et ce qui doit se passer quand la réponse n'est pas du tout dans les documents. C'est ça, le vrai projet, et la démo le saute.
 
-## La recherche décide de tout
+## Trouver les bons passages décide de tout
 
-Si l'étape de recherche donne au modèle les mauvais passages, aucune formulation de prompt ne le sauvera. C'est là que se trouve l'essentiel du vrai travail, et c'est aussi là que les démos portent le moins d'attention.
+Si l'étape de recherche donne au modèle les mauvais passages, aucun prompt astucieux ne sauvera la réponse. L'essentiel du vrai travail est ici, et c'est ce à quoi les démos font le moins attention.
 
-Le découpage (chunking) est la première chose à rater. Découpez les documents trop petit et vous coupez un passage du contexte dont il a besoin ; trop grand et la phrase pertinente se noie dans le bruit pendant que vous brûlez votre budget de tokens. Aucun réglage ne convient à tout le monde, parce que tout dépend de vos documents, et c'est pourquoi vous ne pouvez pas reprendre une recette de découpage dans un article de blog et vous attendre à ce qu'elle tienne sur les vôtres.
+La première chose à rater, c'est la façon de couper les documents en morceaux (on appelle cela le découpage, ou chunking). Coupez trop petit, et un passage perd le contexte dont il a besoin. Coupez trop grand, et la seule phrase utile se perd dans le bruit, et vous payez pour tout le texte en trop. Aucun réglage ne convient à tout le monde. Cela dépend de vos documents, donc une recette copiée dans un article de blog ne marchera pas forcément sur les vôtres.
 
-La simple similarité vectorielle est aussi plus faible que les démos ne le laissent croire. Les embeddings sont bons pour « ces deux textes veulent dire à peu près la même chose » et mauvais pour les correspondances exactes comme les numéros de pièces, les codes d'erreur, les noms et les dates. Ce qui fonctionne généralement, c'est la recherche hybride : lancer une recherche par mots-clés à côté de la recherche vectorielle, fusionner les résultats, puis reclasser l'ensemble fusionné avec un modèle qui lit la vraie requête face à chaque candidat. Ratisser large puis reclasser apporte plus à la qualité que de se tourner vers un modèle d'embeddings plus sophistiqué.
+La recherche par le sens seule est aussi plus faible que les démos le laissent croire. Elle est bonne pour trouver un texte qui veut dire à peu près la même chose. Elle est mauvaise pour les correspondances exactes : numéros de pièces, codes d'erreur, noms, dates. Ce qui marche en général, c'est de lancer une recherche par mots-clés à côté de la recherche par le sens, de combiner les résultats, puis de demander à un second modèle de les trier à nouveau selon la façon dont chacun répond vraiment à la question (on appelle cela le reclassement, ou re-ranking). Chercher large puis reclasser améliore plus la qualité que de passer à un modèle plus sophistiqué.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 176" role="img" aria-label="Graphique à barres illustratif : la qualité de recherche est la plus faible avec la recherche vectorielle seule, meilleure avec la recherche hybride vectorielle et par mots-clés, et la meilleure avec la recherche hybride suivie d'un reclassement." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
@@ -97,27 +97,27 @@ La simple similarité vectorielle est aussi plus faible que les démos ne le lai
 <figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustratif &mdash; forme relative, pas des chiffres mesurés. Une recherche hybride avec un reclassement fait mieux qu'un modèle d'embeddings plus sophistiqué.</figcaption>
 </figure>
 
-## L'index est périmé tout de suite
+## Les documents changent dès le lendemain
 
-Une démo indexe ses documents une seule fois. Les vrais documents bougent. Les politiques sont révisées, les prix changent, les anciennes versions sont supprimées. Si votre index ne suit pas ces changements, le système citera la réponse du trimestre dernier avec une assurance totale, et elle paraîtra tout aussi convaincante que la bonne.
+Une démo charge ses documents une fois. Les vrais documents changent. Les règles internes sont mises à jour, les prix bougent, les anciennes versions sont supprimées. Si votre système ne suit pas, il citera avec assurance la réponse du trimestre dernier, et elle aura l'air tout aussi convaincante que la bonne.
 
-La fraîcheur est donc un vrai problème d'ingénierie, pas un nettoyage pour plus tard : détecter qu'une source a changé, ré-encoder uniquement ce qui a changé, et retirer ce qui a disparu. Réglez-le tôt. Greffer une réindexation incrémentale sur un système qui supposait un corpus figé est une rénovation pénible.
+Tenir l'index à jour est donc un vrai travail d'ingénierie, pas un ménage pour plus tard. Il faut repérer quand une source a changé, retraiter seulement ce qui a changé, et retirer ce qui a disparu. Prévoyez-le tôt. L'ajouter à un système qui supposait que les documents ne changent jamais est pénible.
 
-## Les permissions vivent dans la couche de recherche
+## Les permissions ont leur place dans l'étape de recherche
 
-C'est celle qui fait perdre leur emploi à des gens, alors je vais être direct. Si votre corpus contient des documents que différents utilisateurs ont le droit de voir, le contrôle d'accès doit se faire au moment de la recherche, filtré par utilisateur, avant que quoi que ce soit n'atteigne le modèle. Chercher dans tout et compter sur le prompt pour garder un secret ne fonctionne pas. Demandez poliment au modèle d'ignorer le passage confidentiel, et il le résumera quand même avec entrain.
+C'est celui-là qui fait perdre leur emploi à des gens, alors je vais être direct. Si certains utilisateurs peuvent voir des documents que d'autres ne peuvent pas voir, la vérification doit se faire au moment où les passages sont cherchés, pour chaque utilisateur, avant que quoi que ce soit n'atteigne le modèle. Chercher partout et demander à l'IA de garder un secret ne marche pas. Dites au modèle d'ignorer un passage confidentiel, et il le résumera quand même de bon cœur.
 
-Ajoutez les permissions à la fin, et ce que vous avez livré est une fuite de données avec une interface de chat par-dessus. Chaque fragment doit porter qui peut le voir, et chaque requête doit filtrer selon la personne qui la pose avant de récupérer quoi que ce soit.
+Si vous ajoutez les permissions à la fin, vous avez construit une fuite de données avec une fenêtre de chat par-dessus. Chaque morceau de chaque document doit indiquer qui peut le voir, et chaque question doit être filtrée selon la personne qui la pose avant que la recherche ne commence.
 
-## Sans évaluations, vous devinez
+## Sans tests, vous devinez
 
-Voici la plus inconfortable : sans évaluation, vous ne pouvez pas vraiment savoir si un changement a aidé ou nui. Vous ajusterez un prompt, vérifierez quelques questions au hasard, déciderez que ça semble mieux, et livrerez une régression que vous ne remarquerez pas avant un mois.
+La vérité qui dérange : sans moyen de mesurer les réponses (on parle d'évaluations, ou « evals »), vous ne pouvez pas savoir si un changement a amélioré ou empiré les choses. Vous retoucherez un prompt, essaierez quelques questions, déciderez que ça semble mieux, et livrerez quelque chose de pire que vous ne remarquerez pas avant un mois.
 
-Il vous faut un vrai jeu d'évaluation : des questions avec des réponses de référence, tirées de l'usage réel, plus un moyen de noter les nouvelles réponses par rapport à elles sans le faire à la main à chaque fois. Pas besoin que ce soit sophistiqué au départ. Une centaine de questions représentatives et une grille honnête valent déjà mieux que de se fier à l'impression. Construisez-le tôt, parce que tout ce qui vient après (découpage, reclassement, choix du modèle) reste une supposition tant que vous ne pouvez pas le mesurer.
+Il vous faut un vrai jeu de tests : des questions dont on connaît les bonnes réponses, tirées de la façon dont les gens utilisent vraiment le système, et un moyen de noter les nouvelles réponses par rapport à elles sans vérifier chacune à la main. Pas besoin que ce soit sophistiqué. Une centaine de questions typiques et une grille de notation honnête valent déjà mieux que l'intuition. Construisez-le tôt, parce que tous les autres choix (comment couper les documents, comment reclasser, quel modèle utiliser) restent des suppositions tant que vous ne pouvez pas les mesurer.
 
-## La latence et le coût sont des décisions produit
+## La vitesse et le coût sont des décisions produit
 
-Chercher, reclasser, puis générer : chaque étape coûte du temps et de l'argent. La démo ne le remarque pas parce qu'elle ne tourne qu'une fois. La production tourne toute la journée, et les utilisateurs sentent chaque seconde de trop.
+Chercher, trier à nouveau, puis écrire la réponse : chaque étape coûte du temps et de l'argent. La démo ne le remarque pas parce qu'elle ne tourne qu'une fois. Un vrai système tourne toute la journée, et les utilisateurs sentent chaque seconde de trop.
 
 <figure style="margin: 2.4em 0; text-align: center;">
 <svg viewBox="0 0 360 96" role="img" aria-label="Barre empilée illustrative montrant la répartition du temps d'une requête entre recherche, reclassement et génération, l'étape de génération occupant la plus grande part." style="width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto;">
@@ -134,18 +134,18 @@ Chercher, reclasser, puis générer : chaque étape coûte du temps et de l'arg
 <figcaption style="font-family: var(--mono); font-size: var(--fs-small); color: var(--gray); line-height: 1.55; margin-top: 14px; max-width: 400px; margin-left: auto; margin-right: auto;">Illustratif &mdash; l'étape de génération domine généralement la latence ; la répartition exacte varie selon la configuration.</figcaption>
 </figure>
 
-Ces choix façonnent le produit ; ce n'est pas quelque chose à optimiser plus tard. Combien de contexte pouvez-vous vous permettre par appel ? Un modèle plus petit avec une meilleure recherche serait-il moins cher et suffisant ? Pouvez-vous mettre en cache les questions courantes ? Décidez-le pendant la conception, pas après que les finances ont lu la première facture.
+Ces choix façonnent le produit. Ce n'est pas quelque chose à régler plus tard. Combien de texte pouvez-vous vous permettre d'envoyer par question ? Un modèle plus petit avec une meilleure recherche serait-il moins cher et suffisant ? Pouvez-vous réutiliser les réponses aux questions fréquentes ? Décidez-le pendant la conception, pas après que le service financier a vu la première facture.
 
 ## Il invente encore
 
-La recherche réduit les hallucinations. Elle ne les élimine pas. Le modèle affirmera encore de temps en temps quelque chose que les sources n'appuient pas, ou fusionnera deux passages en une affirmation qu'aucun des deux ne fait.
+Chercher d'abord réduit les réponses inventées. Cela ne les supprime pas. Le modèle affirmera encore parfois quelque chose que les sources ne disent pas, ou mélangera deux passages en une affirmation qu'aucun des deux ne fait.
 
-Deux choses aident. Le faire citer : rattacher chaque affirmation à un passage que l'utilisateur peut ouvrir et vérifier, pour que le système soit auditable au lieu d'être une boîte noire. Et le laisser refuser : quand la recherche revient vide ou maigre, la bonne réponse est « je n'ai pas cette information », pas une supposition bien tournée. Un système qui sait quand ne rien dire vaut plus qu'un système qui a toujours quelque chose à dire.
+Deux choses aident. Faites-lui citer ses sources : reliez chaque affirmation à un passage que l'utilisateur peut ouvrir et vérifier, pour que les gens puissent contrôler la réponse au lieu de faire confiance à une boîte noire. Et laissez-le dire non : quand la recherche ne trouve rien d'utile, la bonne réponse est « je n'ai pas cette information », pas une supposition bien tournée. Un système qui sait quand se taire vaut plus qu'un système qui a toujours une réponse.
 
-## Ce que j'utilise vraiment
+## Ce que je fais vraiment
 
-Restez simple au départ. Une recherche hybride et un reclassement battront un pipeline élaboré que vous ne pouvez pas déboguer. Construisez le jeu d'évaluation avant de régler quoi que ce soit. Mettez le contrôle d'accès dans la couche de recherche dès le premier commit plutôt qu'au dernier sprint. Faites citer leurs sources aux réponses, et laissez-les refuser. Et observez les vraies requêtes une fois en ligne, parce que les questions que les gens posent réellement remodèleront votre découpage et votre corpus plus que n'importe quelle planification en amont.
+Restez simple au départ. Une recherche par mots-clés et par le sens, avec un reclassement, battra un montage compliqué que vous ne pouvez pas déboguer. Construisez le jeu de tests avant de régler quoi que ce soit. Placez le contrôle d'accès dans l'étape de recherche dès le premier jour, pas au dernier sprint. Faites citer leurs sources aux réponses, et laissez-les refuser. Et une fois en ligne, lisez les vraies questions que les gens posent, parce qu'elles changeront votre façon de couper et d'organiser vos documents plus que n'importe quelle planification préalable.
 
-Rien de tout ça n'apparaît dans la démo, et tout ça, c'est le travail. La distance entre une démo de RAG et un système RAG auquel les gens confient du vrai travail, c'est toute la mission, et c'est la partie qui vaut la peine d'être payée.
+Rien de tout ça n'apparaît dans la démo, et tout ça, c'est le travail. La distance entre une démo de RAG et un système auquel les gens confient du vrai travail, c'est tout le projet, et c'est la partie qui vaut la peine d'être payée.
 
-Si vous avez une démo qui a épaté tout le monde puis s'est enlisée, [c'est l'écart que je comble.](/fr/#contact)
+Si vous avez une démo qui a impressionné tout le monde puis s'est enlisée, [c'est l'écart que je comble.](/fr/#contact)
