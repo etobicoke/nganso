@@ -137,6 +137,7 @@ input:focus-visible, textarea:focus-visible {
   padding: 10px 18px;
   border-radius: 999px;
 }
+.nav-links a.nav-cta { white-space: nowrap; }
 .nav-links a.nav-cta:hover { background: var(--accent); color: #fff; }
 
 @media (max-width: 860px) {
@@ -161,3 +162,22 @@ input:focus-visible, textarea:focus-visible {
 .lang-switch a.lang:hover { color: var(--accent); }
 .lang-switch .lang.is-current { background: var(--ink); color: #fff; }
 .lang-switch a.lang::after { display: none; }
+
+/* Phones: name, contact button and language switcher must share one row */
+@media (max-width: 480px) {
+  .nav-links { gap: 10px; }
+  .nav-name { font-size: 16px; }
+  .nav-links a.nav-cta { padding: 8px 12px; font-size: 13px; }
+  .lang-switch .lang { padding: 4px 6px; font-size: 11px; }
+}
+/* Smallest phones: the contact button gives way; the page ends in the form anyway */
+@media (max-width: 360px) {
+  .nav-links a.nav-cta { display: none; }
+}
+/* Long German compounds must wrap rather than push the page wide */
+:lang(de) p, :lang(de) li { overflow-wrap: break-word; }
+:lang(de) h2, :lang(de) h3 { hyphens: auto; overflow-wrap: break-word; }
+/* "Unternehmen." is one long word: shrink the German headline on small phones */
+@media (max-width: 380px) {
+  :lang(de) .headline { font-size: 42px; }
+}

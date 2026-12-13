@@ -5,7 +5,7 @@ export const de: ReadinessCopy = {
     title: "KI-Check · Gustave Nganso",
     description: "Fünfzehn Fragen zu Anwendungsfall, Daten, Governance, Team und Messung. Eine ehrliche Einschätzung, ob Ihr Unternehmen bereit für KI in Produktion ist – und was Sie zuerst angehen sollten.",
   },
-  nav: { primary: "Hauptnavigation", work: "Projekte", writing: "Artikel", cta: "Kontakt aufnehmen", language: "Sprache" },
+  nav: { primary: "Hauptnavigation", work: "Projekte", writing: "Artikel", cta: "Kontakt", language: "Sprache" },
   intro: {
     eyebrow: "Kostenlos · 15 Fragen · etwa 5 Minuten",
     title: "Ist Ihr Unternehmen bereit für KI in Produktion?",

@@ -148,6 +148,11 @@ const LOCALES: Record<string, string> = { en: "en_CA", fr: "fr_FR", de: "de_DE" 
     .lang-switch .lang { font-family: var(--mono); font-size: 12px; padding: 4px 8px; border-radius: 999px; color: var(--gray); text-decoration: none; line-height: 1.4; }
     .lang-switch a.lang:hover { color: var(--accent); }
     .lang-switch .lang.is-current { background: var(--ink); color: #fff; }
+    @media (max-width: 400px) {
+      .nav-right { gap: 10px; }
+      .lang-switch .lang { padding: 4px 6px; font-size: 11px; }
+    }
+    @media (max-width: 360px) { .nav-back { display: none; } }
 
     /* ---------- Article header ---------- */
     .post-head {

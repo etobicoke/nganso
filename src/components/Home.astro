@@ -255,7 +255,7 @@ const i18nScript = {
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .card:hover { transform: translateY(-3px); }
-    .card-meta { margin: 0; color: var(--gray); font-size: var(--fs-small); }
+    .card-meta { margin: 0; min-width: 0; color: var(--gray); font-size: var(--fs-small); }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .share-link.is-small { min-height: 32px; padding: 4px 12px; background: #fff; }
     .card { scroll-margin-top: 96px; }
@@ -389,13 +389,13 @@ const i18nScript = {
 
     /* ---------- Responsive ---------- */
     @media (max-width: 960px) {
-      .promo, .card-featured, .contact-inner { grid-template-columns: 1fr; }
+      .promo, .card-featured, .contact-inner { grid-template-columns: minmax(0, 1fr); }
       .gov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 720px) {
       .section { padding-top: 88px; }
       .hero { padding-top: 72px; padding-bottom: 60px; }
-      .cols3, .engagements, .work-grid, .gov-grid, .posts { grid-template-columns: 1fr; }
+      .cols3, .engagements, .work-grid, .gov-grid, .posts { grid-template-columns: minmax(0, 1fr); }
       .exp-row { grid-template-columns: 1fr; gap: 6px; }
       .exp-date { padding-top: 0; }
       .contact { margin-top: 100px; }
