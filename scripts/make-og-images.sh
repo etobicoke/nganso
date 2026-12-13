@@ -11,7 +11,7 @@
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p public/og public/og/fr public/og/de
+mkdir -p public/og/writing public/og/fr/writing public/og/de/writing
 
 make() {
   local name="$1" label="$2" line1="$3" line2="$4"
@@ -84,3 +84,11 @@ make de/oloskill             "PROJEKTE · OLOSKILL"      "KI-Schulungen, damit T
 make de/olosafe              "PROJEKTE · OLOSAFE"       "Ihre Daten."                  "Ein Zuhause."
 make de/risk-explorer        "PROJEKTE · RBC"           "Risk Explorer:"               "Risiken im Zusammenhang."
 make de/cloud-migration-diff "PROJEKTE · BMO"           "Cloud Migration Diff:"        "lesbare Konfigurationen."
+
+# Blog posts: public/og[/fr|/de]/writing/<slug>.png, two short lines each.
+make writing/demo-to-production    "ESSAY · 2026"   "The gap between"            "an AI demo and production."
+make writing/rag-in-production     "ESSAY · 2026"   "RAG in production:"         "what demos don't tell you."
+make fr/writing/demo-to-production "ESSAI · 2026"   "L’écart entre une démo"     "d’IA et la production."
+make fr/writing/rag-in-production  "ESSAI · 2026"   "Le RAG en production :"     "ce que les démos taisent."
+make de/writing/demo-to-production "ESSAY · 2026"   "Die Lücke zwischen"         "KI-Demo und Produktion."
+make de/writing/rag-in-production  "ESSAY · 2026"   "RAG in Produktion:"         "Was Demos verschweigen."
