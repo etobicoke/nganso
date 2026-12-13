@@ -158,6 +158,7 @@ const ogImage = "/og/" + (lang === "en" ? "" : lang + "/") + "readiness.png";
       <nav class="nav-links" aria-label={c.nav.primary}>
         <a class="nav-hide" href={p + "/#work"}>{c.nav.work}</a>
         <a class="nav-hide" href={p + "/#writing"}>{c.nav.writing}</a>
+        <a class="nav-cta" href={p + "/#contact"}>{c.nav.cta}</a>
         <span class="lang-switch" role="group" aria-label={c.nav.language}>
           {LANGS.map((l) => (
             l === lang
@@ -165,7 +166,6 @@ const ogImage = "/og/" + (lang === "en" ? "" : lang + "/") + "readiness.png";
               : <a class="lang" href={altPath(l)} hreflang={l} lang={l} title={LANG_NAMES[l]}>{l.toUpperCase()}</a>
           ))}
         </span>
-        <a class="nav-cta" href={p + "/#contact"}>{c.nav.cta}</a>
       </nav>
     </div>
   </header>

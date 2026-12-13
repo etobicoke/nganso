@@ -109,11 +109,6 @@ const i18nScript = {
     .share-link.is-done { color: var(--accent); border-color: var(--accent); }
     .share-link.is-light { margin-top: 28px; color: #dfe5ff; border-color: #6f86f7; }
     .share-link.is-light:hover, .share-link.is-light.is-done { color: #fff; border-color: #fff; }
-    .lang-switch { display: inline-flex; gap: 2px; border: 1px solid var(--hairline); border-radius: 999px; padding: 2px; }
-    .lang-switch .lang { font-family: var(--mono); font-size: 12px; padding: 4px 8px; border-radius: 999px; color: var(--gray); text-decoration: none; }
-    .lang-switch a.lang:hover { color: var(--accent); }
-    .lang-switch .lang.is-current { background: var(--ink); color: #fff; }
-    .lang-switch a.lang::after { display: none; }
     .share-menu {
       position: absolute; z-index: 200; min-width: 220px;
       background: #fff; border: 1px solid var(--hairline); border-radius: 14px;
@@ -420,6 +415,7 @@ const i18nScript = {
         <a class="nav-hide" href="#experience">{t.nav.experience}</a>
         <a class="nav-hide" href="#writing">{t.nav.writing}</a>
         <a class="nav-hide" href={p + "/readiness"}>{t.nav.readiness}</a>
+        <a class="nav-cta" href="#contact">{t.nav.cta}</a>
         <span class="lang-switch" role="group" aria-label={t.nav.language}>
           {LANGS.map((l) => (
             l === lang
@@ -427,7 +423,6 @@ const i18nScript = {
               : <a class="lang" href={altPath(l)} hreflang={l} lang={l} title={LANG_NAMES[l]}>{l.toUpperCase()}</a>
           ))}
         </span>
-        <a class="nav-cta" href="#contact">{t.nav.cta}</a>
       </nav>
     </div>
   </header>

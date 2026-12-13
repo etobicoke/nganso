@@ -158,6 +158,7 @@ const LOCALES: Record<string, string> = { en: "en_CA", fr: "fr_FR", de: "de_DE" 
     <div class="wrap nav-inner">
       <a class="nav-name" href={p + "/"}>Gustave Nganso</a>
       <div class="nav-right">
+        <a class="nav-back" href={p + "/"}>← {w.home}</a>
         <span class="lang-switch" role="group" aria-label="Language">
           {LANGS.map((l) => (
             l === lang
@@ -165,7 +166,6 @@ const LOCALES: Record<string, string> = { en: "en_CA", fr: "fr_FR", de: "de_DE" 
               : <a class="lang" href={prefix(l) + "/writing"} hreflang={l} lang={l} title={LANG_NAMES[l]}>{l.toUpperCase()}</a>
           ))}
         </span>
-        <a class="nav-back" href={p + "/"}>← {w.home}</a>
       </div>
     </div>
   </header>

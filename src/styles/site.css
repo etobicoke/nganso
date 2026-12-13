@@ -154,3 +154,10 @@ input:focus-visible, textarea:focus-visible {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- Language switcher (EN / FR / DE), last item in the nav so it never moves ---------- */
+.lang-switch { display: inline-flex; gap: 2px; border: 1px solid var(--hairline); border-radius: 999px; padding: 2px; }
+.lang-switch .lang { font-family: var(--mono); font-size: 12px; padding: 4px 8px; border-radius: 999px; color: var(--gray); text-decoration: none; }
+.lang-switch a.lang:hover { color: var(--accent); }
+.lang-switch .lang.is-current { background: var(--ink); color: #fff; }
+.lang-switch a.lang::after { display: none; }
