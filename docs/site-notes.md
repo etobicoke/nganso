@@ -9,7 +9,7 @@ still open. Last substantive update: **2026-08-04**.
 ## 1. What this site is
 
 A one-page marketing site + small writing section positioning **Gustave Nganso**
-as a **generative-AI consultant who embeds in a company and ships production AI**,
+as a **AI consultant who embeds in a company and ships production AI**,
 aimed at **enterprise** buyers. Built with **Astro** (static output).
 
 The whole site trades on one asset: it reads like an engineer who actually
@@ -52,15 +52,11 @@ business vs. advising from a deck), no buzzword. The old post
 Tradeoff we accepted: "embedded" is clearer but less distinctive than the old
 term; clarity wins for enterprise.
 
-### "Generative AI" is placed deliberately, not sprayed
-The content leans on "AI", "LLM", "RAG". We added the exact phrase **"generative
-AI"** (the term execs, budgets, and RFPs actually use) in five high-value spots
-only: `<title>`, meta description, hero lede, services intro, and the closing
-CTA. "GenAI" appears once, in the meta description, to catch that search
-variant. Everywhere else stays "AI" as natural shorthand — repeating "generative
-AI" 30× would read as marketing and undercut the tone. The big visual `<h1>`
-still says "AI in your company" (adding "Generative" makes the 84px headline
-wrap and lose punch); the lede beneath it supplies the precise term.
+### Plain "AI", not "generative AI"
+Decided 2026-12-13: the site says **"AI"** everywhere, including `<title>`,
+meta description, hero lede, services intro and closing CTA. The earlier
+deliberate "generative AI" / "GenAI" placements were removed — the plainer
+term reads less like marketing. Don't reintroduce "generative AI".
 
 ### Enterprise repositioning
 The strongest asset for enterprise buyers — a track record inside **RBC, BMO,
@@ -271,9 +267,8 @@ Details worth knowing:
 2. **Enterprise repositioning:** added the hero **trust strip** (RBC · BMO · Bell
    Media · CIBC/Simplii) and the **Security & governance** section (6 points) +
    its nav link.
-3. **"Generative AI" naming:** inserted deliberately into title, meta
-   description, hero lede, services intro, and closing CTA; "GenAI" once in the
-   description.
+3. **"Generative AI" naming:** added to five key spots, later removed in
+   favour of plain "AI" (2026-12-13).
 4. **Visuals:** Olotalk architecture diagram (homepage), RAG pipeline diagram
    (blog), and two illustrative concept charts (blog).
 5. **This doc** + README pointer.
@@ -295,8 +290,7 @@ Ranked by value. The top two need something only Gustave can provide.
   for an enterprise pitch. Consider an enterprise-scale framing.
 - [ ] **Strengthen the "work with my team" model** for enterprise (accountability,
   staffing a senior pod) — currently thin.
-- [ ] **Optional:** thread "generative AI" into the two blog post openings for
-  whole-site consistency; a tasteful tech-stack strip (AWS · Azure · Qdrant ·
+- [ ] **Optional:** a tasteful tech-stack strip (AWS · Azure · Qdrant ·
   Kubernetes · Next.js).
 - [ ] **Verify the governance promises** are all deliverable (see §3).
 
