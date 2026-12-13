@@ -24,6 +24,8 @@ const { title, description } = Astro.props;
 
 <title>{title}</title>
 <meta name="description" content={description} />
+<!-- Keep images out of image search (see public/robots.txt) -->
+<meta name="robots" content="noimageindex" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

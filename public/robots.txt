@@ -1,0 +1,6 @@
+# Pages may be indexed; images may not.
+User-agent: Googlebot-Image
+Disallow: /
+
+User-agent: *
+Allow: /
