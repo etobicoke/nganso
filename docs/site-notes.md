@@ -346,3 +346,14 @@ AI is "IA" in French and "KI" in German.
 - `/card` has `/fr/card` and `/de/card`; their website QR opens the card in
   the same language. The home-screen manifest and offline QR images stay
   English. The resume PDF is English only.
+
+### Visits
+
+Since 2026-12-13 the edge Caddy logs nganso.com page views to
+`/var/log/caddy/nganso.log` (config: `infra/edge/caddy/Caddyfile` in the
+oloskill repo; addresses masked, country only, six months).
+`node scripts/visits.mjs [days] [--site oloskill] [--all]` reads it over
+ssh, adds organization and approximate city from DB-IP Lite (CC BY 4.0,
+cached in `~/.cache/nganso-visits`), and sets aside cloud and hosting
+networks, which are almost all crawlers. Visits from home or a phone show
+the internet provider, not the employer.
