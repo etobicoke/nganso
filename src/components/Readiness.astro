@@ -1,4 +1,5 @@
 ---
+import Wordmark from "./Wordmark.astro";
 // AI readiness check.
 //
 // Two context questions (sector, kind of use case) and thirteen scored
@@ -37,6 +38,7 @@ const ogImage = "/og/" + (lang === "en" ? "" : lang + "/") + "readiness.png";
 <!DOCTYPE html>
 <html lang={lang}>
 <head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <SiteHead
     title={c.meta.title}
     description={c.meta.description}
@@ -154,7 +156,7 @@ const ogImage = "/og/" + (lang === "en" ? "" : lang + "/") + "readiness.png";
 <body data-copy={JSON.stringify(scriptCopy)}>
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="nav-name" href={p + "/"}>Gustave Nganso</a>
+      <Wordmark href={p + "/"} />
       <nav class="nav-links" aria-label={c.nav.primary}>
         <a class="nav-hide" href={p + "/#work"}>{c.nav.work}</a>
         <a class="nav-hide" href={p + "/#writing"}>{c.nav.writing}</a>

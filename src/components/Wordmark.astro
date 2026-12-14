@@ -1,0 +1,27 @@
+---
+// The site's name in the nav: one component so every page renders it the same.
+interface Props { href: string }
+const { href } = Astro.props;
+---
+<a class="wordmark" href={href} aria-label="Gustave Nganso, home">
+  <span class="wm-first">Gustave</span> <span class="wm-last">Nganso</span><span class="wm-dot" aria-hidden="true"></span>
+</a>
+
+<style>
+  .wordmark {
+    display: inline-flex; align-items: baseline; gap: 0;
+    font-family: var(--sans); font-size: 19px; line-height: 1;
+    letter-spacing: -0.03em; color: var(--ink);
+    text-decoration: none; white-space: nowrap;
+  }
+  .wm-first { font-weight: 500; }
+  .wm-last { font-weight: 700; margin-left: 0.24em; }
+  .wm-dot {
+    display: inline-block;
+    width: 0.24em; height: 0.24em; margin-left: 0.08em;
+    background: var(--accent); border-radius: 1px;
+    transition: transform 0.2s ease;
+  }
+  .wordmark:hover .wm-dot { transform: scale(1.35); }
+  @media (max-width: 480px) { .wordmark { font-size: 16px; } }
+</style>

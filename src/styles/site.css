@@ -115,13 +115,6 @@ input:focus-visible, textarea:focus-visible {
   gap: 16px;
   min-height: 68px;
 }
-.nav-name {
-  font-weight: 700;
-  font-size: 19px;
-  letter-spacing: -0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-}
 .nav-links { display: flex; align-items: center; gap: 26px; }
 .nav-links a {
   font-family: var(--mono);
@@ -166,8 +159,7 @@ input:focus-visible, textarea:focus-visible {
 /* Phones: name, contact button and language switcher must share one row */
 @media (max-width: 480px) {
   .nav-links { gap: 10px; }
-  .nav-name { font-size: 16px; }
-  .nav-links a.nav-cta { padding: 8px 12px; font-size: 14px; }
+    .nav-links a.nav-cta { padding: 8px 12px; font-size: 14px; }
   .lang-switch .lang { padding: 4px 6px; font-size: 12px; }
 }
 /* Smallest phones: the contact button gives way; the page ends in the form anyway */

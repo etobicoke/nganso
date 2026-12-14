@@ -118,6 +118,11 @@ card headings (20–23px) → reading text (17px) → meta (16px) → small (15p
 Section labels are mono at `--fs-meta`, ink-coloured, weight 500. Literal
 SVG attribute colours use the same hex as the tokens, so update both together.
 
+The nav name is a wordmark (`src/components/Wordmark.astro`): "Gustave" at
+500, "Nganso" at 700, then a small `--accent` square. Every page uses the
+component; do not restyle it per page. The favicon (`public/favicon.svg`) is
+a hand-drawn GN in white on `--ink`, drawn as paths so it needs no font.
+
 Heading structure is load-bearing, even though it looks like small labels:
 `h1` headline → `h2.section-label` per section → `h3` per service,
 governance point and experience row. Each experience `h3.exp-head` holds

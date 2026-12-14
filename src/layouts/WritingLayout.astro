@@ -1,4 +1,5 @@
 ---
+import Wordmark from "../components/Wordmark.astro";
 // Reading layout for /writing/* posts.
 // Astro 1.x markdown routing: a src/pages/writing/*.md file with
 // `layout: ../../layouts/WritingLayout.astro` in its frontmatter renders here,
@@ -28,6 +29,7 @@ const LOCALES: Record<string, string> = { en: "en_CA", fr: "fr_FR", de: "de_DE" 
 <!DOCTYPE html>
 <html lang={lang}>
 <head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="robots" content="noimageindex" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -130,13 +132,6 @@ const LOCALES: Record<string, string> = { en: "en_CA", fr: "fr_FR", de: "de_DE" 
       justify-content: space-between;
       gap: 16px;
       height: 64px;
-    }
-    .nav-name {
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-size: 19px;
-      text-decoration: none;
-      white-space: nowrap;
     }
     .nav-back {
       font-family: var(--mono);
@@ -274,7 +269,7 @@ const LOCALES: Record<string, string> = { en: "en_CA", fr: "fr_FR", de: "de_DE" 
 
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="nav-name" href={p + "/"}>Gustave Nganso</a>
+      <Wordmark href={p + "/"} />
       <div class="nav-right">
         <a class="nav-back" href={p + "/writing"}>{w.all}</a>
         <span class="lang-switch" role="group" aria-label="Language">

@@ -1,4 +1,5 @@
 ---
+import Wordmark from "./Wordmark.astro";
 // Homepage — Gustave Nganso. Rendered at / and, for sharing, at one path per
 // section (/services, /work, /governance, /experience, /contact; see
 // src/pages/[section].astro). A section page is this same page with its own
@@ -76,6 +77,7 @@ const i18nScript = {
 <!DOCTYPE html>
 <html lang={lang}>
 <head>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <SiteHead
     title={title}
     description={description}
@@ -408,7 +410,7 @@ const i18nScript = {
 
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="nav-name" href="#top">Gustave Nganso</a>
+      <Wordmark href="#top" />
       <nav class="nav-links" aria-label={t.nav.primary}>
         <a class="nav-hide" href="#services">{t.nav.services}</a>
         <a class="nav-hide" href="#work">{t.nav.work}</a>
