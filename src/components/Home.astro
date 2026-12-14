@@ -152,10 +152,13 @@ const i18nScript = {
     .kicker {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      column-gap: 18px;
+      row-gap: 8px;
       margin: 0 0 30px;
       color: var(--gray);
     }
+    .kicker .status { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
     .dot {
       width: 9px; height: 9px; border-radius: 50%;
       background: var(--accent); flex: none; position: relative;
@@ -434,8 +437,8 @@ const i18nScript = {
     <!-- ================= HERO ================= -->
     <section class="hero wrap" aria-label={t.hero.aria}>
       <p class="kicker mono reveal">
-        <span class="dot" aria-hidden="true"></span>
-        {t.hero.kicker}
+        <span>{t.hero.kicker}</span>
+        <span class="status"><span class="dot" aria-hidden="true"></span>{t.hero.status}</span>
       </p>
       <h1 class="headline reveal">
         {t.hero.h1a}

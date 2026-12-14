@@ -22,7 +22,8 @@ const en = {
   nav: { primary: "Primary", services: "Services", work: "Work", experience: "Experience", writing: "Writing", readiness: "Readiness check", cta: "Get in touch", language: "Language" },
   hero: {
     aria: "Introduction",
-    kicker: "Toronto, Canada · Founder, Olochat AI Inc. · taking on new clients",
+    kicker: "Toronto, Canada · Founder, Olochat AI Inc.",
+    status: "taking on new clients",
     h1a: "AI in your company.",
     h1b: "I'm on it.",
     lede: "A lot of companies are stuck at <strong>&ldquo;we should be using AI.&rdquo;</strong> Getting to something real, running in production, is the hard part. That&rsquo;s what I do.",
@@ -173,7 +174,8 @@ const fr: HomeCopy = {
   nav: { primary: "Navigation principale", services: "Services", work: "Réalisations", experience: "Parcours", writing: "Articles", readiness: "Diagnostic IA", cta: "Me contacter", language: "Langue" },
   hero: {
     aria: "Présentation",
-    kicker: "Toronto, Canada · Fondateur, Olochat AI Inc. · disponible pour de nouveaux mandats",
+    kicker: "Toronto, Canada · Fondateur, Olochat AI Inc.",
+    status: "disponible pour de nouveaux mandats",
     h1a: "L’IA dans votre entreprise.",
     h1b: "Je m’en occupe.",
     lede: "Beaucoup d’entreprises en restent à <strong>«&nbsp;il faudrait qu’on utilise l’IA&nbsp;».</strong> Passer à quelque chose de concret, qui tourne en production, c’est la partie difficile. C’est mon métier.",
@@ -322,7 +324,8 @@ const de: HomeCopy = {
   nav: { primary: "Hauptnavigation", services: "Leistungen", work: "Projekte", experience: "Erfahrung", writing: "Artikel", readiness: "KI-Check", cta: "Kontakt", language: "Sprache" },
   hero: {
     aria: "Einführung",
-    kicker: "Toronto, Kanada · Gründer, Olochat AI Inc. · nimmt neue Mandate an",
+    kicker: "Toronto, Kanada · Gründer, Olochat AI Inc.",
+    status: "nimmt neue Mandate an",
     h1a: "KI in Ihrem Unternehmen.",
     h1b: "Ich kümmere mich darum.",
     lede: "Viele Unternehmen bleiben bei <strong>„Wir sollten KI einsetzen“</strong> stehen. Etwas Echtes daraus zu machen, das in Produktion läuft, ist der schwierige Teil. Genau das ist meine Arbeit.",
