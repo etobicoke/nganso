@@ -166,6 +166,22 @@ for (const v of views) {
   visitors.get(k).push(v);
 }
 
+// Crawlers that browse from home and mobile networks, so the data-center list
+// misses them. Real browsers always send a language, and these sites have no
+// Chinese audience: a visitor set to Chinese, on a Chinese consumer network,
+// who arrived with no referrer, is a crawler. --all keeps them.
+const CN_CONSUMER = /china mobile|chinanet|china telecom|china unicom|china networks/i;
+const botLike = (vs) => {
+  const noRef = vs.every((v) => !v.ref);
+  if (!vs[0].lang) return noRef;
+  return noRef && vs[0].lang.startsWith("zh") && CN_CONSUMER.test(orgs.get(vs[0].ip) ?? "");
+};
+let botVisitors = 0, botViews = 0;
+if (!includeDataCenters) for (const [k, vs] of visitors) if (botLike(vs)) {
+  visitors.delete(k); botVisitors++; botViews += vs.length;
+  for (const v of vs) views.splice(views.indexOf(v), 1);
+}
+
 const count = (items) => {
   const m = new Map();
   for (const x of items) if (x != null) m.set(x, (m.get(x) ?? 0) + 1);
@@ -182,8 +198,10 @@ const tz = { timeZone: "America/Toronto" };
 
 console.log(`${site}, last ${days} day${days > 1 ? "s" : ""} (Toronto time)`);
 console.log(`${visitors.size} visitors, ${views.length} page views`);
-if (!includeDataCenters && allViews > views.length)
-  console.log(`(set aside: ${allVisitorKeys - visitors.size} visitors, ${allViews - views.length} page views from cloud and hosting networks, almost all crawlers; --all keeps them)`);
+if (!includeDataCenters && allViews > views.length) {
+  console.log(`(set aside: ${allVisitorKeys - visitors.size - botVisitors} visitors, ${allViews - views.length - botViews} page views from cloud and hosting networks, almost all crawlers;`);
+  console.log(`  and ${botVisitors} visitors, ${botViews} page views with crawler habits: no language sent, or Chinese settings on a Chinese network with no referrer; --all keeps them all)`);
+}
 if (!views.length) console.log("\nNo page views yet" + (site === "nganso" ? ". The log started on 2026-12-13." : "."));
 
 table("Pages", count(views.map((v) => v.path)));

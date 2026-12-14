@@ -355,5 +355,7 @@ oloskill repo; addresses masked, country only, six months).
 `node scripts/visits.mjs [days] [--site oloskill] [--all]` reads it over
 ssh, adds organization and approximate city from DB-IP Lite (CC BY 4.0,
 cached in `~/.cache/nganso-visits`), and sets aside cloud and hosting
-networks, which are almost all crawlers. Visits from home or a phone show
+networks, which are almost all crawlers. It also sets aside visitors
+with no referrer who send no language, or who use Chinese settings on a
+Chinese home or mobile network (these sites have no Chinese audience). Visits from home or a phone show
 the internet provider, not the employer.
